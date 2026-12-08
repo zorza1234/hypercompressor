@@ -9,4 +9,32 @@
   analytics(get('hc-analytics')==='yes');if(!get('hc-analytics'))box.hidden=false;
   for(const [id,value]of [['analytics-accept','yes'],['analytics-decline','no']])document.getElementById(id)?.addEventListener('click',()=>{set('hc-analytics',value);box.hidden=true;analytics(value==='yes');});
   document.getElementById('analytics-settings')?.addEventListener('click',()=>{box.hidden=false;document.getElementById('analytics-decline').focus();});
+
+  // Below-the-fold scroll reveal (never hides above-the-fold LCP content)
+  if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const targets=[...document.querySelectorAll('.how-section li,.spec-section,.guide-section,.faq-section,.blog-preview .post-card,.blog-home .post-card')].filter(el=>el.getBoundingClientRect().top>window.innerHeight*0.92);
+    if(targets.length){
+      const io=new IntersectionObserver((entries)=>{
+        for(const entry of entries){
+          if(!entry.isIntersecting)continue;
+          entry.target.classList.add('hc-in');
+          io.unobserve(entry.target);
+        }
+      },{threshold:0.08,rootMargin:'0px 0px -24px 0px'});
+      for(const el of targets){el.classList.add('hc-will-reveal');io.observe(el);}
+    }
+  }
+
+  // Blog category filters
+  const blogGrid=document.getElementById('blog-post-grid');
+  if(blogGrid){
+    const btns=[...document.querySelectorAll('[data-blog-cat]')];
+    for(const btn of btns){
+      btn.addEventListener('click',()=>{
+        const cat=btn.dataset.blogCat;
+        for(const b of btns){const on=b===btn;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));}
+        for(const card of blogGrid.querySelectorAll('.post-card'))card.hidden=cat!=='all'&&card.dataset.blogCat!==cat;
+      });
+    }
+  }
 })();

@@ -29,3 +29,22 @@
 .kb-ladder a{font-size:12px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;text-decoration:none;background:var(--surface)}
 .kb-ladder a:hover,.kb-ladder a[aria-current="page"]{border-color:var(--accent);background:var(--soft);font-weight:700}
 @media(max-width:600px){.compare-grid{grid-template-columns:1fr}.unit-grid{grid-template-columns:1fr 1fr}.batch-item{flex-wrap:wrap}}
+
+/* Lightweight GPU-composited animations & micro-interactions (LCP/CLS-safe) */
+@keyframes hcPopIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes hcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.brand-mark,.upload-button,.primary-button,.secondary-button,.filter-chip,.quick-sizes button,.px-chips button,.kb-ladder a,.post-card,.tool-card,.card-arrow,.drop-zone{transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .18s ease,background-color .18s ease,box-shadow .18s ease,color .18s ease}
+.brand:hover .brand-mark{transform:translateY(-1px) rotate(-5deg)}
+.drop-zone:hover{border-color:var(--accent)}
+.drop-zone:hover .upload-icon,.drop-zone.dragging .upload-icon{animation:hcFloat 1.6s ease-in-out infinite}
+.tool-card:hover,.post-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(37,43,37,.06)}
+html.dark .tool-card:hover,html.dark .post-card:hover{box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.tool-card:hover .card-arrow,.post-card:hover .text-link{transform:translate(2px,-2px)}
+.post-card .text-link{transition:transform .18s cubic-bezier(.22,1,.36,1),color .18s ease}
+.primary-button:hover:not(:disabled),.upload-button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(49,94,67,.18)}
+.primary-button:active:not(:disabled),.secondary-button:active:not(:disabled),.upload-button:active,.filter-chip:active,.quick-sizes button:active{transform:scale(.985)}
+#selected:not([hidden]),#result:not([hidden]),#extra-result:not([hidden]),#error:not([hidden]),#extra-error:not([hidden]){animation:hcPopIn .24s cubic-bezier(.22,1,.36,1)}
+details[open]>*:not(summary){animation:hcPopIn .18s ease-out}
+.hc-will-reveal{opacity:0;transform:translateY(12px);transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1)}
+.hc-will-reveal.hc-in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.hc-will-reveal{opacity:1;transform:none}.drop-zone:hover .upload-icon,.drop-zone.dragging .upload-icon,#selected:not([hidden]),#result:not([hidden]),#extra-result:not([hidden]),#error:not([hidden]),#extra-error:not([hidden]),details[open]>*:not(summary){animation:none!important}*{transition:none!important}}

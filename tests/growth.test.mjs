@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { unitToPixels } from '../assets/engine.js';
 import { buildZip, crc32 } from '../assets/zip.js';
 import { growthTools } from '../scripts/growth-tools.mjs';
+import { examPrepPosts } from '../scripts/exam-prep-blog.mjs';
 
 test('unitToPixels converts cm, mm and inches accurately at 300 DPI', () => {
   assert.equal(unitToPixels(3.5, 'cm', 300), 413);
@@ -41,5 +42,18 @@ test('all growth tools build with unique FAQPage schema, specs, sitemap entries 
     assert.ok(html.includes('BreadcrumbList'), t.slug);
     assert.ok(!seenFaqFirstQ.has(t.faq[0][0]), 'duplicate FAQ on ' + t.slug);
     seenFaqFirstQ.add(t.faq[0][0]);
+  }
+});
+
+test('all 10 NEET & JEE prep articles build with TOC, BlogPosting schema, tool links and sitemap entries', () => {
+  assert.equal(examPrepPosts.length, 10);
+  const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
+  for (const p of examPrepPosts) {
+    assert.ok(sitemap.includes('/' + p.slug + '</loc>'), p.slug);
+    const html = fs.readFileSync('public/' + p.slug + '.html', 'utf8');
+    assert.ok(html.includes('BlogPosting'), p.slug);
+    assert.ok(html.includes('article-toc'), p.slug);
+    assert.ok(p.tools.length > 0, p.slug);
+    for (const t of p.tools) assert.ok(html.includes('href="/' + t + '"'), `${p.slug} missing tool ${t}`);
   }
 });

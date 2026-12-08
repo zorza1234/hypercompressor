@@ -99,8 +99,8 @@ for(const p of articles){
   fs.writeFileSync('public/'+p.slug+'.html',html);
 }
 
-const blogIndex={slug:'blog',title:'Image Upload Guides & Exam Photo Help',description:'Practical guides to SSC, NEET, UPSC, PAN, Teletalk and passport photo requirements, signature cropping and upload errors.'};
-const blogHtml=head(blogIndex)+`<body>${header()}<main id="main" class="blog-home"><p class="eyebrow">THE HYPERCOMPRESSOR BLOG</p><h1>Better uploads start here.</h1><p class="intro">Practical explanations, source-checked exam references and a tool for the next step.</p>${postCards(posts)}</main>${footer()}</body></html>`;
+const blogIndex={slug:'blog',title:'Image Upload Guides, NEET & JEE Prep & Exam Photo Help',description:'Practical NEET and JEE Main revision guides, high-ROI chapter checklists, exam photo rules, signature cropping and upload troubleshooting.'};
+const blogHtml=head(blogIndex)+`<body>${header()}<main id="main" class="blog-home"><p class="eyebrow">THE HYPERCOMPRESSOR BLOG</p><h1>Better uploads and smarter exam prep.</h1><p class="intro">Practical NEET &amp; JEE Main chapter roadmaps, source-checked exam photo guides and direct tools for your next step.</p><div class="filter-chips" role="group" aria-label="Filter guides by topic"><button type="button" class="filter-chip is-active" data-blog-cat="all" aria-pressed="true">All guides (${posts.length})</button><button type="button" class="filter-chip" data-blog-cat="prep" aria-pressed="false">NEET &amp; JEE Prep</button><button type="button" class="filter-chip" data-blog-cat="uploads" aria-pressed="false">Exam Uploads</button><button type="button" class="filter-chip" data-blog-cat="passport" aria-pressed="false">Passport &amp; Visa</button><button type="button" class="filter-chip" data-blog-cat="other" aria-pressed="false">Troubleshooting &amp; Español</button></div>${postCards(posts,false,'blog-post-grid')}</main>${footer()}</body></html>`;
 fs.writeFileSync('blog.html',blogHtml);
 fs.writeFileSync('public/blog.html',blogHtml);
 
@@ -122,7 +122,9 @@ for(const p of posts){
     inLanguage:p.lang||'en'
   };
   const toc=[...p.body.matchAll(/<h2 id="([^" ]+)">(.*?)<\/h2>/g)].map(m=>`<a href="#${m[1]}">${m[2]}</a>`).join('');
-  const html=head(p)+`<body>${header(es)}<main id="main" class="article blog-article"><a href="/blog">← ${es?'Todas las guías':'All guides'}</a><p class="eyebrow">${p.category}</p><h1>${esc(p.title)}</h1><p class="article-meta">${es?'Por':'By'} <a href="/about">HyperCompressor</a> · ${es?'Publicado':'Published'} <time datetime="${p.date}">${formatDate(p.date,p.lang)}</time> · ${p.reading} ${es?'min de lectura':'min read'}</p><nav class="article-toc" aria-label="In this guide">${toc}</nav>${p.body}<section class="article-tools"><h2>${es?'Herramientas usadas en esta guía':'Tools used in this guide'}</h2>${cards(pages.filter(x=>p.tools.includes(x.slug)))}</section><h2>${es?'Seguir leyendo':'Keep reading'}</h2>${postCards(posts.filter(x=>x.slug!==p.slug).slice(0,2),es)}</main><script type="application/ld+json">${json(schema)}</script>${footer(es)}</body></html>`;
+  const sameCat=posts.filter(x=>x.slug!==p.slug&&x.category===p.category);
+  const keepReading=(sameCat.length>=2?sameCat:[...sameCat,...posts.filter(x=>x.slug!==p.slug&&x.category!==p.category)]).slice(0,2);
+  const html=head(p)+`<body>${header(es)}<main id="main" class="article blog-article"><a href="/blog">← ${es?'Todas las guías':'All guides'}</a><p class="eyebrow">${p.category}</p><h1>${esc(p.title)}</h1><p class="article-meta">${es?'Por':'By'} <a href="/about">HyperCompressor</a> · ${es?'Publicado':'Published'} <time datetime="${p.date}">${formatDate(p.date,p.lang)}</time> · ${p.reading} ${es?'min de lectura':'min read'}</p><nav class="article-toc" aria-label="In this guide">${toc}</nav>${p.body}<section class="article-tools"><h2>${es?'Herramientas usadas en esta guía':'Tools used in this guide'}</h2>${cards(pages.filter(x=>p.tools.includes(x.slug)))}</section><h2>${es?'Seguir leyendo':'Keep reading'}</h2>${postCards(keepReading,es)}</main><script type="application/ld+json">${json(schema)}</script>${footer(es)}</body></html>`;
   fs.writeFileSync(p.slug+'.html',html);
   fs.writeFileSync('public/'+p.slug+'.html',html);
 }
