@@ -12,7 +12,7 @@
 
   // Below-the-fold scroll reveal (never hides above-the-fold LCP content)
   if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const targets=[...document.querySelectorAll('.how-section li,.spec-section,.guide-section,.faq-section,.blog-preview .post-card,.blog-home .post-card')].filter(el=>el.getBoundingClientRect().top>window.innerHeight*0.92);
+    const targets=[...document.querySelectorAll('.tool-grid .tool-card,.how-section li,.spec-section,.guide-section,.faq-section,.blog-preview .post-card,.blog-home .post-card')].filter(el=>el.getBoundingClientRect().top>window.innerHeight*0.92);
     if(targets.length){
       const io=new IntersectionObserver((entries)=>{
         for(const entry of entries){
@@ -20,8 +20,11 @@
           entry.target.classList.add('hc-in');
           io.unobserve(entry.target);
         }
-      },{threshold:0.08,rootMargin:'0px 0px -24px 0px'});
-      for(const el of targets){el.classList.add('hc-will-reveal');io.observe(el);}
+      },{threshold:0.06,rootMargin:'0px 0px -20px 0px'});
+      targets.forEach((el,i)=>{el.style.transitionDelay=`${(i%6)*35}ms`;el.classList.add('hc-will-reveal');io.observe(el);});
+      const revealAll=()=>document.querySelectorAll('.hc-will-reveal').forEach(el=>{el.style.transitionDelay='0ms';el.classList.add('hc-in');});
+      document.getElementById('tool-search')?.addEventListener('input',revealAll,{once:true});
+      for(const b of document.querySelectorAll('[data-cat]'))b.addEventListener('click',revealAll,{once:true});
     }
   }
 
