@@ -1,3 +1,9 @@
+export function unitToPixels(value, unit = 'px', dpi = 300) {
+  const v = Number(value), d = Number(dpi) || 300;
+  if (!Number.isFinite(v) || v <= 0 || !Number.isFinite(d) || d <= 0) return 0;
+  const px = unit === 'cm' ? (v / 2.54) * d : unit === 'mm' ? (v / 25.4) * d : unit === 'in' ? v * d : v;
+  return Math.max(1, Math.min(8000, Math.round(px)));
+}
 export function dimensions(iw, ih, width, height) {
   const w = Number(width), h = Number(height);
   if (![w,h].every(v=>Number.isInteger(v) && v>=0 && v<=8000)) throw new Error('Dimensions must be whole numbers from 1 to 8,000, or blank.');
