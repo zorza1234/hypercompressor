@@ -1,20 +1,20 @@
 :root{
-  --paper:#f4f6f9;
-  --surface:#ffffff;
-  --ink:#0f172a;
-  --muted:#475569;
-  --line:#e2e8f0;
-  --accent:#1d4ed8;
-  --accent-hover:#1e40af;
-  --btn-bg:#2563eb;
-  --btn-hover:#1d4ed8;
-  --btn-ink:#ffffff;
-  --soft:#eff6ff;
-  --drop-line:#93c5fd;
-  --warm:#0284c7;
-  --ok:#15803d;
-  --ok-soft:rgba(21,128,61,.1);
-  --error:#dc2626;
+  --paper:#ebeeef;
+  --surface:#f7f8f8;
+  --ink:#1a2024;
+  --muted:#4a555c;
+  --line:#d5dcdf;
+  --accent:#135d66;
+  --accent-hover:#0e4950;
+  --btn-bg:#135d66;
+  --btn-hover:#0e4950;
+  --btn-ink:#f7f8f8;
+  --soft:#e3ecec;
+  --drop-line:#8fb0b3;
+  --warm:#135d66;
+  --ok:#1b6e42;
+  --ok-soft:rgba(27,110,66,.1);
+  --error:#b33939;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -29,22 +29,22 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 html.dark{
-  --paper:#0b1120;
-  --surface:#111827;
-  --ink:#f1f5f9;
-  --muted:#94a3b8;
-  --line:#1f2937;
-  --accent:#60a5fa;
-  --accent-hover:#93c5fd;
-  --btn-bg:#2563eb;
-  --btn-hover:#1d4ed8;
-  --btn-ink:#ffffff;
-  --soft:#172554;
-  --drop-line:#1e40af;
-  --warm:#38bdf8;
-  --ok:#4ade80;
-  --ok-soft:rgba(74,222,128,.12);
-  --error:#f87171;
+  --paper:#141719;
+  --surface:#1c2023;
+  --ink:#dfe4e6;
+  --muted:#96a0a6;
+  --line:#2b3136;
+  --accent:#5cb8c2;
+  --accent-hover:#7ccbd3;
+  --btn-bg:#1b6f79;
+  --btn-hover:#228490;
+  --btn-ink:#f1f5f6;
+  --soft:#1b292c;
+  --drop-line:#2d4d52;
+  --warm:#5cb8c2;
+  --ok:#5dc28b;
+  --ok-soft:rgba(93,194,139,.12);
+  --error:#e57373;
   color-scheme:dark;
 }
 a{color:inherit;text-underline-offset:4px}
@@ -166,7 +166,7 @@ html.dark .workspace{box-shadow:0 1px 3px rgba(0,0,0,.25),0 16px 38px -12px rgba
   text-align:center;
   padding:26px 14px 22px;
 }
-.drop-zone.dragging{border-color:var(--btn-bg);outline:3px solid rgba(37,99,235,.22)}
+.drop-zone.dragging{border-color:var(--btn-bg);outline:3px solid rgba(19,93,102,.22)}
 .upload-icon{display:block;font-size:30px;line-height:1;margin-bottom:12px;color:var(--btn-bg)}
 .drop-zone h2{font-size:18px;letter-spacing:-.01em;margin:0 0 4px}
 .drop-zone p{font-size:12px;color:var(--muted);margin:0 0 16px}
@@ -467,7 +467,7 @@ td,th{padding:12px 14px;text-align:left;border:1px solid var(--line)}
 html.dark .tool-card:hover,html.dark .post-card:hover{box-shadow:0 10px 24px rgba(0,0,0,.35)}
 .tool-card:hover .card-arrow,.post-card:hover .text-link{transform:translate(2px,-2px)}
 .post-card .text-link{transition:transform .18s cubic-bezier(.22,1,.36,1),color .18s ease}
-.primary-button:hover:not(:disabled),.upload-button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(37,99,235,.22)}
+.primary-button:hover:not(:disabled),.upload-button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(19,93,102,.18)}
 .primary-button:active:not(:disabled),.secondary-button:active:not(:disabled),.upload-button:active,.filter-chip:active,.quick-sizes button:active{transform:scale(.985)}
 #selected:not([hidden]),#result:not([hidden]),#extra-result:not([hidden]),#error:not([hidden]),#extra-error:not([hidden]){animation:hcPopIn .24s cubic-bezier(.22,1,.36,1)}
 details[open]>*:not(summary){animation:hcPopIn .18s ease-out}
