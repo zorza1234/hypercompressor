@@ -57,3 +57,20 @@ test('all 10 NEET & JEE prep articles build with TOC, BlogPosting schema, tool l
     for (const t of p.tools) assert.ok(html.includes('href="/' + t + '"'), `${p.slug} missing tool ${t}`);
   }
 });
+
+test('Exclusive Tools section promotes all 5 flagship tools on homepage and in sitemaps', () => {
+  const indexHtml = fs.readFileSync('public/index.html', 'utf8');
+  assert.ok(indexHtml.includes('id="exclusive-tools"'));
+  const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
+  assert.equal(sitemap, fs.readFileSync('site.xml', 'utf8'));
+  for (const slug of [
+    'ai-free-background-remover',
+    'free-passport-photo-maker',
+    'free-pdf-compressor',
+    'free-pdf-password-remover',
+    'free-pdf-editor'
+  ]) {
+    assert.ok(indexHtml.includes(`href="/${slug}"`), slug + ' missing from index.html');
+    assert.ok(sitemap.includes(`/${slug}</loc>`), slug + ' missing from sitemap.xml');
+  }
+});

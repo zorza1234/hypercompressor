@@ -9,6 +9,9 @@ export const pdfCompressor = {
   filterGroup: 'compress',
   keywords: 'free pdf compressor reduce pdf size 100kb 200kb 500kb 1mb online no upload',
   mode: 'pdfcompress',
+  exclusive: true,
+  exclusiveTag: 'Exact KB + Lossless',
+  exclusiveBlurb: 'Shrink scanned PDFs under 100 KB, 200 KB or 500 KB, or optimize text PDFs losslessly on-device.',
   related: ['free-pdf-editor', 'free-pdf-password-remover', 'compress-to-200kb', 'compress-to-500kb'],
   help: [
     'Use Compact Scan mode when a portal gives you a strict KB ceiling (such as 100 KB, 200 KB, 500 KB or 1 MB) for Aadhaar, marksheets, certificates or visa scans. HyperCompressor scales DPI and binary-searches JPEG quality locally until the PDF fits inside your byte limit.',
@@ -42,6 +45,9 @@ export const pdfUnlocker = {
   filterGroup: 'prep',
   keywords: 'free pdf password remover unlock pdf aadhaar pan bank statement decrypt online no upload',
   mode: 'pdfunlock',
+  exclusive: true,
+  exclusiveTag: 'Local QPDF Decrypt',
+  exclusiveBlurb: 'Remove PDF open passwords (with your password) and print/copy locks privately with 100% crisp text.',
   related: ['free-pdf-editor', 'free-pdf-compressor', 'pan-card-photo-resizer', 'compress-to-500kb'],
   help: [
     'Many government and banking portals refuse to accept password-protected PDFs like e-Aadhaar, e-PAN or bank statements. Enter the password you normally use to open the file once, and local QPDF WebAssembly writes a clean, unlocked copy with zero quality loss.',

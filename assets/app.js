@@ -355,7 +355,7 @@ function filterTools(){
   const q=(search?.value||'').toLowerCase().trim();
   let count=0;
   for(const card of document.querySelectorAll('#tools-grid .tool-card')){
-    const matchCat=activeCat==='all'||card.dataset.cat===activeCat;
+    const matchCat=activeCat==='all'||(activeCat==='exclusive'?card.dataset.exclusive==='true':card.dataset.cat===activeCat);
     const matchText=!q||card.textContent.toLowerCase().includes(q)||(card.dataset.keywords||'').includes(q);
     card.hidden=!(matchCat&&matchText);
     if(!card.hidden)count++;

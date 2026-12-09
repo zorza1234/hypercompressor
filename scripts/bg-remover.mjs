@@ -9,6 +9,9 @@ export const bgRemover = {
   filterGroup: 'prep',
   keywords: 'free ai background remover remove bg transparent png white background passport exam no signup unlimited hd',
   mode: 'bgremove',
+  exclusive: true,
+  exclusiveTag: 'Local WebGPU / WASM AI',
+  exclusiveBlurb: 'Remove photo backgrounds in full HD for transparent PNG or white-background passport & exam JPGs.',
   related: ['free-passport-photo-maker', 'passport-photo-resizer', 'whatsapp-dp-maker', 'compress-to-100kb'],
   help: [
     'Unlike cloud background removers that charge for HD downloads or limit free credits, this tool runs open-source Apache-2.0 AI models (MODNet for portraits & exam photos, ORMBG for products & objects) directly inside your browser via WebGPU/WebAssembly.',

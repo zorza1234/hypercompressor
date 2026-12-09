@@ -528,15 +528,15 @@ td,th{padding:12px 14px;text-align:left;border:1px solid var(--line)}
 @keyframes hcPopIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes hcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes hcPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.35)}}
-.brand-mark,.card-icon,.upload-button,.primary-button,.secondary-button,.filter-chip,.quick-sizes button,.px-chips button,.kb-ladder a,.post-card,.tool-card,.card-arrow,.drop-zone,.theme-button{
+.brand-mark,.card-icon,.upload-button,.primary-button,.secondary-button,.filter-chip,.quick-sizes button,.px-chips button,.kb-ladder a,.post-card,.tool-card,.exclusive-card,.card-arrow,.drop-zone,.theme-button{
   transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s ease,background-color .2s ease,box-shadow .2s ease,color .2s ease;
 }
 .brand:hover .brand-mark{transform:translateY(-1px) rotate(-6deg)}
 .drop-zone:hover{border-color:var(--btn-bg)}
 .drop-zone:hover .upload-icon,.drop-zone.dragging .upload-icon{animation:hcFloat 1.5s ease-in-out infinite}
-.tool-card:hover,.post-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px -6px rgba(19,93,102,.13)}
-html.dark .tool-card:hover,html.dark .post-card:hover{box-shadow:0 12px 26px -6px rgba(0,0,0,.4)}
-.tool-card:hover .card-arrow,.post-card:hover .text-link{transform:translate(3px,-2px)}
+.tool-card:hover,.post-card:hover,.exclusive-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px -6px rgba(19,93,102,.13)}
+html.dark .tool-card:hover,html.dark .post-card:hover,html.dark .exclusive-card:hover{box-shadow:0 12px 26px -6px rgba(0,0,0,.4)}
+.tool-card:hover .card-arrow,.post-card:hover .text-link,.exclusive-card:hover .text-link{transform:translate(3px,-2px)}
 .post-card .text-link{transition:transform .2s cubic-bezier(.22,1,.36,1),color .2s ease}
 .primary-button:hover:not(:disabled),.upload-button:hover{transform:translateY(-1px);box-shadow:0 8px 18px -4px rgba(19,93,102,.28)}
 .primary-button:active:not(:disabled),.secondary-button:active:not(:disabled),.upload-button:active,.filter-chip:active,.quick-sizes button:active{transform:scale(.98)}
@@ -662,8 +662,24 @@ html.dark .swatch-chip{border-color:rgba(255,255,255,.22)}
 #pe-base{display:block}
 #pe-overlay{position:absolute;inset:0;touch-action:none}
 .pe-export-bar{margin-top:16px}
+.hero-promo{margin-top:20px}
+.hero-promo-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.hero-promo-links a{font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--drop-line);background:var(--soft);color:var(--accent);text-decoration:none;transition:transform .16s ease,background-color .16s ease,border-color .16s ease}
+.hero-promo-links a:hover{background:var(--btn-bg);color:var(--btn-ink);border-color:var(--btn-bg);transform:translateY(-1px)}
+.exclusive-section{padding:44px 0 48px;border-top:1px solid var(--line);scroll-margin-top:80px}
+.exclusive-sub{font-size:14px;color:var(--muted);max-width:420px;margin:0}
+.exclusive-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.exclusive-card{display:flex;flex-direction:column;padding:22px;border:1px solid var(--line);border-top:3px solid var(--btn-bg);border-radius:12px;background:var(--surface);text-decoration:none}
+.exclusive-card:hover{border-color:var(--btn-bg)}
+.exclusive-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.exclusive-badge{font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--accent);border:1px solid var(--drop-line)}
+.exclusive-tag{font-size:11px;font-weight:600;color:var(--spark)}
+.exclusive-card h3{font-size:19px;margin:0 0 8px}
+.exclusive-card p{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+.exclusive-card .text-link{margin-top:auto}
+@media(max-width:900px){.exclusive-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:720px){.pe-insp-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.bg-swatches{grid-template-columns:repeat(4,1fr)}.camera-actions{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.exclusive-grid{grid-template-columns:1fr}.bg-swatches{grid-template-columns:repeat(4,1fr)}.camera-actions{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .hc-will-reveal{opacity:1;transform:none}

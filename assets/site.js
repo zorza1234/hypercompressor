@@ -12,7 +12,7 @@
 
   // Below-the-fold scroll reveal (never hides above-the-fold LCP content)
   if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const targets=[...document.querySelectorAll('.tool-grid .tool-card,.how-section li,.spec-section,.guide-section,.faq-section,.blog-preview .post-card,.blog-home .post-card')].filter(el=>el.getBoundingClientRect().top>window.innerHeight*0.92);
+    const targets=[...document.querySelectorAll('.exclusive-card,.tool-grid .tool-card,.how-section li,.spec-section,.guide-section,.faq-section,.blog-preview .post-card,.blog-home .post-card')].filter(el=>el.getBoundingClientRect().top>window.innerHeight*0.92);
     if(targets.length){
       const io=new IntersectionObserver((entries)=>{
         for(const entry of entries){

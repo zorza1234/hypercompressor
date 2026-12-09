@@ -11,6 +11,9 @@ export const passportMaker = {
   filterGroup: 'prep',
   keywords: 'free passport photo maker online camera webcam head align white background 2x2 35x45mm 4x6 print sheet',
   mode: 'passportmaker',
+  exclusive: true,
+  exclusiveTag: 'Camera Outline + AI Align',
+  exclusiveBlurb: 'Take a guided webcam photo or upload, auto-level head tilt, add white background & export 4×6 sheets.',
   related: ['passport-photo-resizer', 'ai-free-background-remover', 'photo-upload-checker', 'compress-to-200kb'],
   help: [
     'Use the live camera option with the head-and-shoulders outline guide, or upload any front-facing photo. Local MediaPipe face detection measures eye tilt and centers your face inside the official country proportions without uploading your photo to any server.',

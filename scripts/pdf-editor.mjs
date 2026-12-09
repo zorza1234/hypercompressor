@@ -9,6 +9,9 @@ export const pdfEditor = {
   filterGroup: 'prep',
   keywords: 'free pdf editor edit text replace photo qr code add clickable link whiteout signature online no upload',
   mode: 'pdfeditor',
+  exclusive: true,
+  exclusiveTag: 'Text · Photo · QR · Links',
+  exclusiveBlurb: 'Edit existing PDF words, replace & fit photos, generate custom QR codes and add clickable URI links.',
   related: ['free-pdf-compressor', 'free-pdf-password-remover', 'ai-free-background-remover', 'free-passport-photo-maker'],
   help: [
     'Open any PDF up to 50 MB directly in your browser. In Edit Text mode, existing lines detected on the page highlight softly—click any line to cover and edit its wording, font, size and color, or use the Paper Color Eyedropper to match tinted scans.',
