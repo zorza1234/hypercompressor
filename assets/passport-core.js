@@ -1,10 +1,11 @@
 export const PASSPORT_PRESETS = [
-  { id: 'india-uk-eu', name: 'India / Schengen / UK 35×45 mm (413 × 531 px)', width: 413, height: 531, kb: 240, minKb: 20, eyeTopRatio: 0.43, headRatio: 0.65, bgDefault: 'white' },
-  { id: 'us-ds160', name: 'US Passport / DS-160 Visa · 2×2 in (600 × 600 px)', width: 600, height: 600, kb: 240, minKb: 0, eyeTopRatio: 0.42, headRatio: 0.60, bgDefault: 'white' },
-  { id: 'uk-online', name: 'UK Online Passport (600 × 750 px)', width: 600, height: 750, kb: 500, minKb: 50, eyeTopRatio: 0.43, headRatio: 0.65, bgDefault: 'light-gray' },
-  { id: 'canada', name: 'Canada Visa / IRCC (420 × 540 px)', width: 420, height: 540, kb: 240, minKb: 60, eyeTopRatio: 0.43, headRatio: 0.64, bgDefault: 'white' },
-  { id: 'philippines', name: 'Philippines Passport / ID (413 × 531 px)', width: 413, height: 531, kb: 200, minKb: 0, eyeTopRatio: 0.43, headRatio: 0.65, bgDefault: 'white' },
-  { id: '3x4-cm', name: '3×4 cm ID / Brazil / Mexico (354 × 472 px)', width: 354, height: 472, kb: 150, minKb: 0, eyeTopRatio: 0.43, headRatio: 0.65, bgDefault: 'white' }
+  { id: 'india', name: 'India (3.5 × 4.5 cm)', label: '3.5 × 4.5 cm · 413 × 531 px', width: 413, height: 531, kb: 240, minKb: 20, eyeTopRatio: 0.43, headRatio: 0.65, bgDefault: 'white' },
+  { id: 'us-ds160', name: 'United States / DS-160 (2 × 2 in)', label: '2 × 2 in · 600 × 600 px', width: 600, height: 600, kb: 240, minKb: 0, eyeTopRatio: 0.42, headRatio: 0.60, bgDefault: 'white' },
+  { id: 'schengen-eu', name: 'Schengen / EU / Australia (35 × 45 mm)', label: '35 × 45 mm · 413 × 531 px', width: 413, height: 531, kb: 240, minKb: 0, eyeTopRatio: 0.43, headRatio: 0.65, bgDefault: 'white' },
+  { id: 'uk-online', name: 'United Kingdom (35 × 45 mm · Online HD)', label: '35 × 45 mm · 600 × 750 px', width: 600, height: 750, kb: 500, minKb: 50, eyeTopRatio: 0.43, headRatio: 0.65, bgDefault: 'light-gray' },
+  { id: 'canada', name: 'Canada Passport (50 × 70 mm)', label: '50 × 70 mm · 591 × 827 px', width: 591, height: 827, kb: 240, minKb: 60, eyeTopRatio: 0.43, headRatio: 0.64, bgDefault: 'white' },
+  { id: 'philippines', name: 'Philippines (3.5 × 4.5 cm)', label: '3.5 × 4.5 cm · 413 × 531 px', width: 413, height: 531, kb: 200, minKb: 0, eyeTopRatio: 0.43, headRatio: 0.65, bgDefault: 'white' },
+  { id: '3x4-cm', name: 'Brazil / Mexico / ID (3 × 4 cm)', label: '3 × 4 cm · 354 × 472 px', width: 354, height: 472, kb: 150, minKb: 0, eyeTopRatio: 0.43, headRatio: 0.65, bgDefault: 'white' }
 ];
 
 /**

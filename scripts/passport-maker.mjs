@@ -89,16 +89,14 @@ export function passportMakerTool() {
 
     <fieldset id="pp-settings">
       <legend class="step-label">02 / PASSPORT SIZE &amp; BACKGROUND</legend>
-      <label class="preset-label">Country / document size
+      <label class="preset-label">Country / photo size
         <select id="pp-preset">
           ${PASSPORT_PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join('')}
+          <option value="custom">Custom size…</option>
         </select>
       </label>
+      <p id="pp-size-summary" class="hint" style="margin:-10px 0 14px">3.5 × 4.5 cm · 413 × 531 px (300 DPI)</p>
       <div class="control-grid">
-        <label>Width (px)<input id="pp-width" type="number" min="50" max="4000" step="1"></label>
-        <label>Height (px)<input id="pp-height" type="number" min="50" max="4000" step="1"></label>
-      </div>
-      <div class="control-grid" style="margin-top:14px">
         <label>Background
           <select id="pp-bg">
             <option value="original">Keep original background</option>
@@ -121,9 +119,13 @@ export function passportMakerTool() {
         <label class="checkbox-label"><input id="pp-guides" type="checkbox" checked> Show alignment guide on preview</label>
       </div>
 
-      <details>
-        <summary>Fine-tune angle, zoom &amp; position<span>+</span></summary>
+      <details id="pp-advanced">
+        <summary>Custom dimensions, tilt angle &amp; zoom<span>+</span></summary>
         <div class="advanced">
+          <div class="control-grid">
+            <label>Width (px)<input id="pp-width" type="number" min="50" max="4000" step="1"></label>
+            <label>Height (px)<input id="pp-height" type="number" min="50" max="4000" step="1"></label>
+          </div>
           <label class="quality-label" for="pp-angle">Straighten head tilt <output id="pp-angle-val">0°</output></label>
           <input id="pp-angle" type="range" min="-20" max="20" step="0.5" value="0">
           <label class="quality-label" for="pp-zoom">Zoom <output id="pp-zoom-val">1.00×</output></label>

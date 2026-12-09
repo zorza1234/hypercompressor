@@ -190,7 +190,8 @@ async function ensureWhiteBackground(bgChoice) {
 }
 
 function getPreset() {
-  const idx = Number($('preset').value) || 0;
+  const raw = $('preset').value;
+  const idx = raw === 'custom' ? 0 : (Number(raw) || 0);
   const base = PASSPORT_PRESETS[idx] || PASSPORT_PRESETS[0];
   const w = Math.max(50, Math.min(4000, Number($('width').value) || base.width));
   const h = Math.max(50, Math.min(4000, Number($('height').value) || base.height));
@@ -388,11 +389,18 @@ function snapCameraNow() {
 }
 
 function applyPresetInputs() {
-  const idx = Number($('preset').value) || 0;
+  const raw = $('preset').value;
+  if (raw === 'custom') {
+    $('advanced').open = true;
+    $('size-summary').textContent = `Custom · ${$('width').value || 413} × ${$('height').value || 531} px`;
+    return;
+  }
+  const idx = Number(raw) || 0;
   const p = PASSPORT_PRESETS[idx] || PASSPORT_PRESETS[0];
   $('width').value = p.width;
   $('height').value = p.height;
   $('max-kb').value = p.kb || '';
+  $('size-summary').textContent = `${p.label} (300 DPI)`;
   if (sourceCanvas) {
     autoTransform = computePassportTransform(sourceCanvas.width, sourceCanvas.height, p.width, p.height, detection, p);
   }
@@ -455,7 +463,14 @@ document.addEventListener('paste', e => {
 });
 
 $('preset').addEventListener('change', () => { applyPresetInputs(); refreshLive(); });
-for (const id of ['width', 'height', 'bg', 'format', 'max-kb', 'guides']) {
+for (const id of ['width', 'height']) {
+  $(id).addEventListener('change', () => {
+    $('preset').value = 'custom';
+    $('size-summary').textContent = `Custom · ${$('width').value || 413} × ${$('height').value || 531} px`;
+    refreshLive();
+  });
+}
+for (const id of ['bg', 'format', 'max-kb', 'guides']) {
   $(id).addEventListener('change', refreshLive);
 }
 for (const id of ['zoom', 'angle', 'pan-x', 'pan-y']) {
