@@ -256,7 +256,7 @@ export const growthTools = [
     preset('Canada IRCC / Visa · 420 × 540 (240 KB)',240,420,540,60),
     preset('Philippines Passport / ID · 413 × 531 (200 KB)',200,413,531)
   ],
-  related:['exact-pixel-resizer','compress-to-200kb','photo-upload-checker','compress-to-500kb'],
+  related:['ai-free-background-remover','exact-pixel-resizer','compress-to-200kb','photo-upload-checker'],
   help:[
     'US State Department (DS-160 / online passport renewal) requires a square 1:1 image from 600 × 600 px to 1200 × 1200 px, under 240 KB in JPG. India, UK, EU/Schengen and many Asian portals use 35 × 45 mm (413 × 531 px at 300 DPI).',
     'Start with a well-lit front-facing photo against a plain white or off-white wall with neutral expression. Use Crop mode (under Resize & quality settings) to fill the frame cleanly without white side bars, and check head centering in the preview.'

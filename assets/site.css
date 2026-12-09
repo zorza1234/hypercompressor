@@ -540,7 +540,7 @@ html.dark .tool-card:hover,html.dark .post-card:hover{box-shadow:0 12px 26px -6p
 .post-card .text-link{transition:transform .2s cubic-bezier(.22,1,.36,1),color .2s ease}
 .primary-button:hover:not(:disabled),.upload-button:hover{transform:translateY(-1px);box-shadow:0 8px 18px -4px rgba(19,93,102,.28)}
 .primary-button:active:not(:disabled),.secondary-button:active:not(:disabled),.upload-button:active,.filter-chip:active,.quick-sizes button:active{transform:scale(.98)}
-#selected:not([hidden]),#result:not([hidden]),#extra-result:not([hidden]),#error:not([hidden]),#extra-error:not([hidden]){animation:hcPopIn .24s cubic-bezier(.22,1,.36,1)}
+#selected:not([hidden]),#result:not([hidden]),#extra-result:not([hidden]),#error:not([hidden]),#extra-error:not([hidden]),#bg-selected:not([hidden]),#bg-result:not([hidden]),#bg-error:not([hidden]){animation:hcPopIn .24s cubic-bezier(.22,1,.36,1)}
 details[open]>*:not(summary){animation:hcPopIn .18s ease-out}
 .hc-will-reveal{opacity:0;transform:translateY(14px);transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1)}
 .hc-will-reveal.hc-in{opacity:1;transform:none}
@@ -611,6 +611,9 @@ details[open]>*:not(summary){animation:hcPopIn .18s ease-out}
   .site-footer nav{gap:13px}
   .breadcrumb{font-size:11px}
 }
+.checkerboard-box{border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.checkerboard{background-color:#e5e7eb;background-image:linear-gradient(45deg,#cbd5e1 25%,transparent 25%),linear-gradient(-45deg,#cbd5e1 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#cbd5e1 75%),linear-gradient(-45deg,transparent 75%,#cbd5e1 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+html.dark .checkerboard{background-color:#1e293b;background-image:linear-gradient(45deg,#334155 25%,transparent 25%),linear-gradient(-45deg,#334155 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#334155 75%),linear-gradient(-45deg,transparent 75%,#334155 75%)}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .hc-will-reveal{opacity:1;transform:none}
