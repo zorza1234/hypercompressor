@@ -183,7 +183,7 @@ export const growthTools = [
     preset('UPSC Photo · 350 × 350 minimum',200,350,350,20)
   ],
   source:'https://upsc.gov.in/',
-  related:['photo-name-date','ssc-photo-resizer','signature-cropper','photo-upload-checker'],
+  related:['photo-name-date','free-pdf-compressor','signature-cropper','photo-upload-checker'],
   help:[
     'UPSC Civil Services, NDA and CDS notices commonly require JPG images between 20 KB and 300 KB, with pixel dimensions from 350 × 350 px up to 1000 × 1000 px (or 550 × 550 px / specific ratios depending on the cycle).',
     'Recent UPSC CSE notifications also introduced specific name-and-date rules on uploaded photographs—check your exact cycle’s notification and use our Add Name & Date tool if required.'
