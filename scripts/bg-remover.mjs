@@ -9,7 +9,7 @@ export const bgRemover = {
   filterGroup: 'prep',
   keywords: 'free ai background remover remove bg transparent png white background passport exam no signup unlimited hd',
   mode: 'bgremove',
-  related: ['passport-photo-resizer', 'nta-document-compressor', 'whatsapp-dp-maker', 'compress-to-100kb'],
+  related: ['free-passport-photo-maker', 'passport-photo-resizer', 'whatsapp-dp-maker', 'compress-to-100kb'],
   help: [
     'Unlike cloud background removers that charge for HD downloads or limit free credits, this tool runs open-source Apache-2.0 AI models (MODNet for portraits & exam photos, ORMBG for products & objects) directly inside your browser via WebGPU/WebAssembly.',
     'On your very first run, your browser downloads the lightweight AI model (~13–44 MB) into its local cache so future edits work rapidly—and your photos are never uploaded to any server. Need a pure white background for a passport, NEET, SSC or UPSC form? Switch Background to White (#FFFFFF), pick JPG, and optionally cap the KB limit.'
