@@ -54,25 +54,39 @@ export function bgRemoverTool() {
     <div id="bg-error" class="error" role="alert" hidden></div>
     <fieldset id="bg-settings">
       <legend class="step-label">02 / AI &amp; BACKGROUND OPTIONS</legend>
-      <div class="control-grid">
-        <label>AI subject mode
-          <select id="bg-model">
-            <option value="Xenova/modnet">Portrait &amp; Exam Photos (MODNet · fast)</option>
-            <option value="onnx-community/ormbg-ONNX">Objects, Products &amp; Pets (ORMBG)</option>
-          </select>
-        </label>
-        <label>Background fill
-          <select id="bg-choice">
-            <option value="transparent">Transparent (PNG cutout)</option>
-            <option value="white">Pure White (#FFFFFF · passport/exam)</option>
-            <option value="light-gray">Soft Studio Grey (#F1F4F6)</option>
-            <option value="passport-blue">Passport Light Blue (#DCEBFF)</option>
-            <option value="custom">Custom solid color</option>
-          </select>
-        </label>
-      </div>
-      <div id="bg-custom-color-wrap" hidden>
-        <label>Pick background color<input id="bg-color" type="color" value="#ffffff"></label>
+      <label>AI subject mode
+        <select id="bg-model">
+          <option value="Xenova/modnet">Portrait &amp; Exam (MODNet · fast)</option>
+          <option value="onnx-community/ormbg-ONNX">Objects, Products &amp; Pets (ORMBG)</option>
+        </select>
+      </label>
+      <div class="bg-fill-group">
+        <span class="field-label">Background fill <small id="bg-choice-label">Transparent (PNG)</small></span>
+        <input type="hidden" id="bg-choice" value="transparent">
+        <div class="bg-swatches" role="group" aria-label="Background fill color">
+          <button type="button" class="bg-swatch is-active" data-bg="transparent" data-label="Transparent (PNG)" aria-pressed="true" title="Transparent">
+            <span class="swatch-chip checkerboard" aria-hidden="true"></span><span>None</span>
+          </button>
+          <button type="button" class="bg-swatch" data-bg="white" data-label="Pure White (#FFFFFF)" aria-pressed="false" title="Pure White for passport &amp; exam photos">
+            <span class="swatch-chip" style="background:#ffffff" aria-hidden="true"></span><span>White</span>
+          </button>
+          <button type="button" class="bg-swatch" data-bg="light-gray" data-label="Studio Grey (#F1F4F6)" aria-pressed="false" title="Soft Studio Grey">
+            <span class="swatch-chip" style="background:#f1f4f6" aria-hidden="true"></span><span>Grey</span>
+          </button>
+          <button type="button" class="bg-swatch" data-bg="passport-blue" data-label="Passport Blue (#DCEBFF)" aria-pressed="false" title="Passport Light Blue">
+            <span class="swatch-chip" style="background:#dcebff" aria-hidden="true"></span><span>Blue</span>
+          </button>
+          <button type="button" class="bg-swatch" data-bg="#1e3a8a" data-label="Deep Navy (#1E3A8A)" aria-pressed="false" title="Deep Navy">
+            <span class="swatch-chip" style="background:#1e3a8a" aria-hidden="true"></span><span>Navy</span>
+          </button>
+          <button type="button" class="bg-swatch" data-bg="#111827" data-label="Charcoal (#111827)" aria-pressed="false" title="Charcoal">
+            <span class="swatch-chip" style="background:#111827" aria-hidden="true"></span><span>Dark</span>
+          </button>
+          <label class="bg-swatch bg-swatch-picker" title="Pick any custom color">
+            <input id="bg-color" type="color" value="#2563eb" aria-label="Pick custom background color">
+            <span class="swatch-chip swatch-custom" id="bg-custom-chip" aria-hidden="true"></span><span>Custom</span>
+          </label>
+        </div>
       </div>
       <div class="control-grid" style="margin-top:14px">
         <label>Download format

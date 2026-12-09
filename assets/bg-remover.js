@@ -295,8 +295,20 @@ $('remove').addEventListener('click', () => { resetAll(); $('file').focus(); });
 $('download').addEventListener('click', () => track('image_download'));
 
 function syncBgControls() {
-  const isCustom = $('choice').value === 'custom';
-  $('custom-color-wrap').hidden = !isCustom;
+  const val = $('choice').value;
+  $('custom-chip').style.background = val === 'custom' ? $('color').value : '';
+  for (const btn of document.querySelectorAll('[data-bg]')) {
+    const on = btn.dataset.bg === val;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', String(on));
+    if (on) $('choice-label').textContent = btn.dataset.label;
+  }
+  const pickerWrap = document.querySelector('.bg-swatch-picker');
+  if (pickerWrap) {
+    const isCustom = val === 'custom';
+    pickerWrap.classList.toggle('is-active', isCustom);
+    if (isCustom) $('choice-label').textContent = `Custom (${$('color').value.toUpperCase()})`;
+  }
 }
 
 async function liveUpdatePreview() {
@@ -310,8 +322,17 @@ async function liveUpdatePreview() {
   }
 }
 
-for (const id of ['choice', 'color', 'format', 'max-kb']) {
+for (const btn of document.querySelectorAll('[data-bg]')) {
+  btn.addEventListener('click', () => {
+    $('choice').value = btn.dataset.bg;
+    liveUpdatePreview();
+  });
+}
+for (const id of ['color', 'format', 'max-kb']) {
   $(id).addEventListener('change', liveUpdatePreview);
 }
-$('color').addEventListener('input', liveUpdatePreview);
+$('color').addEventListener('input', () => {
+  $('choice').value = 'custom';
+  liveUpdatePreview();
+});
 syncBgControls();

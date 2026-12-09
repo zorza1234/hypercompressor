@@ -80,5 +80,6 @@ export function resolveBgColor(choice, customHex) {
   if (choice === 'white') return '#ffffff';
   if (choice === 'light-gray') return '#f1f4f6';
   if (choice === 'passport-blue') return '#dcebff';
+  if (/^#[0-9a-f]{6}$/i.test(choice || '')) return choice;
   return /^#[0-9a-f]{6}$/i.test(customHex || '') ? customHex : '#ffffff';
 }
