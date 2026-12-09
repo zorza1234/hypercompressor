@@ -58,3 +58,13 @@ test('AI Free Background Remover page, FAQPage schema, article and sitemap build
   assert.ok(blogHtml.includes('href="/ai-free-background-remover"'));
   assert.ok(fs.readFileSync('sitemap.xml', 'utf8').includes('/blog/free-ai-background-remover-without-signup-or-limits</loc>'));
 });
+
+test('every $(' + 'id) lookup in bg-remover.js exists in public/ai-free-background-remover.html', () => {
+  const html = fs.readFileSync('public/ai-free-background-remover.html', 'utf8');
+  const js = fs.readFileSync('assets/bg-remover.js', 'utf8');
+  const ids = new Set([...js.matchAll(/\$\(\s*['"]([a-z0-9-]+)['"]\s*\)/g)].map(m => 'bg-' + m[1]));
+  assert.ok(ids.size > 15);
+  for (const id of ids) {
+    assert.ok(html.includes(`id="${id}"`), `Missing DOM element id="${id}" in ai-free-background-remover.html`);
+  }
+});

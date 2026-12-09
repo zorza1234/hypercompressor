@@ -119,9 +119,9 @@ function buildCutoutCanvas(srcCanvas, mask) {
 
 async function renderFinalOutput(token) {
   if (!cutoutCanvas || !currentFile) return;
-  const bgChoice = $('bg-choice').value;
+  const bgChoice = $('choice').value;
   let format = $('format').value;
-  const bgHex = resolveBgColor(bgChoice, $('bg-color').value);
+  const bgHex = resolveBgColor(bgChoice, $('color').value);
 
   // If user chose Transparent + JPG, switch cleanly to PNG so transparency is preserved.
   if (!bgHex && format === 'image/jpeg') {
@@ -252,7 +252,8 @@ async function runRemoval(e) {
       if (token !== revision) return;
 
       const rawImg = Array.isArray(rawOut) ? rawOut[0] : rawOut;
-      const alphaBytes = extractAlphaBytes(rawImg.data, rawImg.width, rawImg.height, rawImg.channels);
+      const ch = rawImg.channels || Math.round(rawImg.data.length / (rawImg.width * rawImg.height));
+      const alphaBytes = extractAlphaBytes(rawImg.data, rawImg.width, rawImg.height, ch);
       cachedMask = { modelId, alphaBytes, maskWidth: rawImg.width, maskHeight: rawImg.height };
       cutoutCanvas = buildCutoutCanvas(sourceCanvas, cachedMask);
     }
@@ -294,11 +295,8 @@ $('remove').addEventListener('click', () => { resetAll(); $('file').focus(); });
 $('download').addEventListener('click', () => track('image_download'));
 
 function syncBgControls() {
-  const isCustom = $('bg-choice').value === 'custom';
+  const isCustom = $('choice').value === 'custom';
   $('custom-color-wrap').hidden = !isCustom;
-  if ($('bg-choice').value === 'white' && $('format').value === 'image/png' && !cutoutCanvas) {
-    // keep user choice until processed
-  }
 }
 
 async function liveUpdatePreview() {
@@ -312,8 +310,8 @@ async function liveUpdatePreview() {
   }
 }
 
-for (const id of ['bg-choice', 'bg-color', 'format', 'max-kb']) {
+for (const id of ['choice', 'color', 'format', 'max-kb']) {
   $(id).addEventListener('change', liveUpdatePreview);
 }
-$('bg-color').addEventListener('input', liveUpdatePreview);
+$('color').addEventListener('input', liveUpdatePreview);
 syncBgControls();
