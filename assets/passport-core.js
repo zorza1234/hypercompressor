@@ -21,7 +21,8 @@ export function computeHeadTiltDeg(keypoints, srcW, srcH) {
   const dy = right.y - left.y;
   if (dx < 4) return 0;
   const deg = -(Math.atan2(dy, dx) * 180) / Math.PI;
-  return Math.max(-25, Math.min(25, Math.round(deg * 10) / 10));
+  const clamped = Math.max(-25, Math.min(25, Math.round(deg * 10) / 10));
+  return clamped === 0 ? 0 : clamped;
 }
 
 /**
@@ -75,12 +76,21 @@ export function computePassportTransform(srcW, srcH, outW, outH, detection, pres
  * Compute exact 300-DPI tile placement on a 4×6 inch (1800×1200 px) printable sheet.
  */
 export function computePrintSheetLayout(photoW, photoH, sheetW = 1800, sheetH = 1200) {
-  const margin = 24;
-  const gap = 18;
+  const fitCount = (m, g) => {
+    const aw = sheetW - m * 2, ah = sheetH - m * 2;
+    const c = Math.floor((aw + g) / (photoW + g));
+    const r = Math.floor((ah + g) / (photoH + g));
+    return { cols: Math.max(1, c), rows: Math.max(1, r), count: Math.max(0, c) * Math.max(0, r) };
+  };
+  const padded = fitCount(24, 18);
+  const tight = fitCount(0, 0);
+  const useTight = tight.count > padded.count;
+  const margin = useTight ? 0 : 24;
+  const gap = useTight ? 0 : 18;
   const availW = sheetW - margin * 2;
   const availH = sheetH - margin * 2;
-  const cols = Math.max(1, Math.floor((availW + gap) / (photoW + gap)));
-  const rows = Math.max(1, Math.floor((availH + gap) / (photoH + gap)));
+  const cols = useTight ? tight.cols : padded.cols;
+  const rows = useTight ? tight.rows : padded.rows;
 
   // If photo dimensions are very large (e.g. 600x750), scale proportionally only if >1 tile can't fit;
   // otherwise keep exact 300-DPI physical dimensions.

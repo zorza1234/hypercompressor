@@ -33,13 +33,13 @@ test('computePassportTransform handles both face detections and fallback cover f
   assert.ok(aligned.angleDeg < 0);
 });
 
-test('computePrintSheetLayout packs 35x45mm (8x) and US 2x2 (4x) on 4x6 300-DPI sheet', () => {
+test('computePrintSheetLayout packs 35x45mm (8x) and US 2x2 (6x) on 4x6 300-DPI sheet', () => {
   const india = computePrintSheetLayout(413, 531, 1800, 1200);
   assert.equal(india.tiles.length, 8);
   assert.equal(india.tileW, 413);
 
   const us = computePrintSheetLayout(600, 600, 1800, 1200);
-  assert.equal(us.tiles.length, 4);
+  assert.equal(us.tiles.length, 6);
   assert.equal(us.tileW, 600);
 });
 

@@ -21,8 +21,8 @@ export const passportMaker = {
     columns: ['Country / Document', 'Single photo pixels', '4×6 print sheet', 'KB / Background'],
     rows: [
       ['India / Schengen / UK (35×45 mm)', '413 × 531 px', '8 copies (4×2)', '20–240 KB · White'],
-      ['US Passport / DS-160 (2×2 in)', '600 × 600 px', '4 copies (2×2)', '≤ 240 KB · White'],
-      ['UK Online Passport', '600 × 750 px', '2 copies', '50–500 KB · Light grey'],
+      ['US Passport / DS-160 (2×2 in)', '600 × 600 px', '6 copies (3×2)', '≤ 240 KB · White'],
+      ['UK Online Passport', '600 × 750 px', '3 copies', '50–500 KB · Light grey'],
       ['Canada IRCC / Visa', '420 × 540 px', '8 copies (4×2)', '60–240 KB · White'],
       ['3×4 cm ID / Brazil / Mexico', '354 × 472 px', '8 copies (4×2)', '≤ 150 KB · White']
     ]
