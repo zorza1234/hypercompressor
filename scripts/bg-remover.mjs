@@ -39,7 +39,7 @@ export function bgRemoverTool() {
   </div>
   <form id="bg-form">
     <div class="drop-zone" id="bg-drop">
-      <span class="upload-icon" aria-hidden="true">✦</span>
+      <span class="upload-icon" aria-hidden="true">↥</span>
       <h2>Drop a photo here (or Ctrl+V)</h2>
       <p>JPG, PNG, WebP · up to 20 MB · 100% free full HD</p>
       <label class="upload-button" for="bg-file">Choose an image</label>
