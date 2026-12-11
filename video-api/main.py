@@ -86,6 +86,17 @@ def safe_filename(title: str, ext: str = "mp4") -> str:
     return f"{clean}.{ext}"
 
 
+def get_cookies_file() -> str | None:
+    candidates = [
+        os.getenv("YTDLP_COOKIES_FILE", "").strip(),
+        "/etc/secrets/cookies.txt",
+    ]
+    for path in candidates:
+        if path and os.path.exists(path):
+            return path
+    return None
+
+
 def build_ydl_opts() -> dict[str, Any]:
     opts: dict[str, Any] = {
         "quiet": True,
@@ -95,8 +106,8 @@ def build_ydl_opts() -> dict[str, Any]:
         "extract_flat": False,
         "socket_timeout": 20,
     }
-    cookie_path = os.getenv("YTDLP_COOKIES_FILE", "").strip()
-    if cookie_path and os.path.exists(cookie_path):
+    cookie_path = get_cookies_file()
+    if cookie_path:
         opts["cookiefile"] = cookie_path
     return opts
 
@@ -375,8 +386,11 @@ async def stream_video(
         "mp4",
         "-o",
         out_template,
-        clean_url,
     ]
+    cookie_path = get_cookies_file()
+    if cookie_path:
+        cmd.extend(["--cookies", cookie_path])
+    cmd.append(clean_url)
     proc = await run_in_threadpool(subprocess.run, cmd, capture_output=True, text=True, timeout=120)
     files = list(Path(tmpdir).glob("output.*"))
     if proc.returncode != 0 or not files:
