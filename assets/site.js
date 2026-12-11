@@ -57,7 +57,7 @@
         if(isStar){
           f.textContent='❄';
         }else{
-          const sz=(2.5+(i%4)*1.3).toFixed(1);
+          const sz=(4.2+(i%4)*1.5).toFixed(1);
           f.style.width=`${sz}px`;
           f.style.height=`${sz}px`;
         }
@@ -65,7 +65,7 @@
         f.style.setProperty('--dur',`${(10+(i%6)*2.4).toFixed(1)}s`);
         f.style.setProperty('--delay',`-${(i*1.35).toFixed(2)}s`);
         f.style.setProperty('--drift',`${((i%2===0?1:-1)*(14+(i%4)*8))}px`);
-        f.style.setProperty('--op',`${(0.32+(i%4)*0.12).toFixed(2)}`);
+        f.style.setProperty('--op',`${(0.56+(i%4)*0.11).toFixed(2)}`);
         snowField.appendChild(f);
       }
 
@@ -112,8 +112,28 @@
         b.className='hc-tossed-snow';
         b.style.left=`${x}px`;
         b.style.top=`${y}px`;
+        const reach=85+Math.random()*95;
+        const peak=58+Math.random()*58;
+        b.style.setProperty('--mx',`${Math.round(-reach*0.48)}px`);
+        b.style.setProperty('--my',`${Math.round(-peak)}px`);
+        b.style.setProperty('--ex',`${Math.round(-reach)}px`);
+        b.style.setProperty('--ey',`${Math.round(14+Math.random()*24)}px`);
         document.body.appendChild(b);
-        setTimeout(()=>b.remove(),900);
+        setTimeout(()=>{
+          const r=b.getBoundingClientRect();
+          emitSparks(r.left+4,r.top+4);
+          b.remove();
+        },900);
+      };
+
+      const throwVolley=(count=1)=>{
+        for(let i=0;i<count;i++){
+          setTimeout(()=>{
+            if(!buddy.classList.contains('is-visible'))return;
+            const pos=buddy.getBoundingClientRect();
+            tossSnowball(pos.left+8,pos.top+24);
+          },380+i*360);
+        }
       };
 
       const hideBuddy=(withSparks=false)=>{
@@ -130,7 +150,7 @@
         busy=true;
         clearTimeout(hideTimer);
 
-        const kinds=['peek','teleport-top','snowball','hop-quote'];
+        const kinds=['snowball','snowball-volley','teleport-top','peek','hop-quote'];
         const kind=forcedKind||kinds[Math.floor(Math.random()*kinds.length)];
         const bubble=document.getElementById('hc-buddy-bubble');
 
@@ -143,27 +163,30 @@
 
         if(kind==='peek'){
           buddy.classList.add('is-tilting');
+          if(Math.random()<0.6)throwVolley(1);
         }else if(kind==='snowball'){
-          setTimeout(()=>{
-            const pos=buddy.getBoundingClientRect();
-            tossSnowball(pos.left+8,pos.top+24);
-          },520);
+          buddy.classList.add('is-hopping');
+          throwVolley(1);
+        }else if(kind==='snowball-volley'){
+          buddy.classList.add('is-hopping');
+          throwVolley(2+Math.floor(Math.random()*2));
         }else if(kind==='hop-quote'||kind==='teleport-top'){
           buddy.classList.add('is-hopping');
+          if(kind==='hop-quote'&&Math.random()<0.5)throwVolley(1);
           if(bubble){
             bubble.textContent=quotes[Math.floor(Math.random()*quotes.length)];
             setTimeout(()=>buddy.classList.add('has-bubble'),260);
           }
         }
 
-        hideTimer=setTimeout(()=>hideBuddy(kind==='teleport-top'),4200);
+        hideTimer=setTimeout(()=>hideBuddy(kind==='teleport-top'),3900);
       };
 
       buddy.addEventListener('click',()=>{
         clearTimeout(hideTimer);
         const r=buddy.getBoundingClientRect();
         emitSparks(r.left+28,r.top+28);
-        tossSnowball(r.left+10,r.top+26);
+        throwVolley(2);
         buddy.classList.add('is-hopping','has-bubble');
         const bubble=document.getElementById('hc-buddy-bubble');
         if(bubble)bubble.textContent=quotes[Math.floor(Math.random()*quotes.length)];
@@ -175,14 +198,14 @@
         loopTimer=setTimeout(()=>{
           triggerSurprise();
           scheduleNext();
-        },13000+Math.random()*11000);
+        },38000+Math.random()*34000);
       };
 
-      // Quick cheerful welcome peek 2.2s after load, then random surprises
+      // Quick friendly wave + snowball ~3s after load, then calm rare surprises (~38-72s)
       setTimeout(()=>{
-        triggerSurprise('hop-quote');
+        triggerSurprise('snowball');
         scheduleNext();
-      },2200);
+      },3000);
     };
 
     if(document.readyState==='complete'){
