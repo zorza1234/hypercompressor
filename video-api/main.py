@@ -93,7 +93,13 @@ def get_cookies_file() -> str | None:
     ]
     for path in candidates:
         if path and os.path.exists(path):
-            return path
+            tmp_cookie = Path(tempfile.gettempdir()) / "hc_ytdlp_cookies.txt"
+            try:
+                if not tmp_cookie.exists() or os.path.getmtime(path) > os.path.getmtime(tmp_cookie):
+                    shutil.copyfile(path, tmp_cookie)
+                return str(tmp_cookie)
+            except OSError:
+                return path
     return None
 
 
