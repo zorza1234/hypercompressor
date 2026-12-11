@@ -106,7 +106,9 @@
       buddy.setAttribute('aria-label','Cozy winter pixel buddy');
       buddy.innerHTML=`<span class="hc-buddy-bubble" id="hc-buddy-bubble"></span><svg viewBox="0 0 56 66" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="16" y="4" width="24" height="8" rx="3" fill="#135d66"/><circle cx="28" cy="4" r="4" fill="#f7f8f8"/><rect x="14" y="10" width="28" height="24" rx="5" fill="#172126" stroke="#5cb8c2" stroke-width="1.5"/><rect class="hc-buddy-eye" x="19" y="19" width="6" height="4" rx="1" fill="#7ccbd3"/><rect class="hc-buddy-eye" x="31" y="19" width="6" height="4" rx="1" fill="#7ccbd3"/><rect x="13" y="33" width="30" height="6" rx="2.5" fill="#c86428"/><rect x="35" y="36" width="6" height="10" rx="2" fill="#e58b54"/><rect x="19" y="39" width="18" height="18" rx="3" fill="#172126"/><rect x="8" y="39" width="8" height="15" rx="3" fill="#172126"/><rect x="40" y="39" width="8" height="15" rx="3" fill="#172126"/><rect x="3" y="34" width="12" height="12" rx="2.5" fill="#1b6f79" stroke="#f7f8f8" stroke-width="1.4"/><rect x="21" y="56" width="5" height="9" rx="2" fill="#172126"/><rect x="30" y="56" width="5" height="9" rx="2" fill="#172126"/></svg>`;
 
-      document.body.append(snowField,garland,lampL,lampR,dl,dr,buddy);
+      const hdr=document.querySelector('.site-header');
+      if(hdr)hdr.appendChild(garland);
+      document.body.append(snowField,...(hdr?[]:[garland]),lampL,lampR,dl,dr,buddy);
 
       const quotes=[
         'Shrunk a snowball to 10 KB!',
