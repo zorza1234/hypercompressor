@@ -1,5 +1,5 @@
 // Single easy-to-edit backend API URL (paste your live Render URL below once deployed)
-export const VIDEO_API_URL = 'https://YOUR-RENDER-APP.onrender.com';
+export const VIDEO_API_URL = 'https://hypercompressor.onrender.com';
 
 import qrcode from './vendor/qrcode.mjs';
 import {
