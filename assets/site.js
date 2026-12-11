@@ -40,4 +40,155 @@
       });
     }
   }
+
+  // Winter atmosphere (corner snowdrifts + subtle snow + rare Minecraft-style corner surprise buddy)
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const initWinter=()=>{
+      if(document.getElementById('hc-snow-field'))return;
+      const snowField=document.createElement('div');
+      snowField.id='hc-snow-field';
+      snowField.className='hc-snow-field';
+      snowField.setAttribute('aria-hidden','true');
+
+      for(let i=0;i<18;i++){
+        const f=document.createElement('span');
+        const isStar=i%5===0;
+        f.className='hc-flake'+(isStar?' is-star':'');
+        if(isStar){
+          f.textContent='❄';
+        }else{
+          const sz=(2.5+(i%4)*1.3).toFixed(1);
+          f.style.width=`${sz}px`;
+          f.style.height=`${sz}px`;
+        }
+        f.style.left=`${(i*5.6+Math.random()*3.5).toFixed(1)}%`;
+        f.style.setProperty('--dur',`${(10+(i%6)*2.4).toFixed(1)}s`);
+        f.style.setProperty('--delay',`-${(i*1.35).toFixed(2)}s`);
+        f.style.setProperty('--drift',`${((i%2===0?1:-1)*(14+(i%4)*8))}px`);
+        f.style.setProperty('--op',`${(0.32+(i%4)*0.12).toFixed(2)}`);
+        snowField.appendChild(f);
+      }
+
+      const driftSvg='<svg viewBox="0 0 180 68" aria-hidden="true"><path class="hc-drift-fill" d="M0,68 L0,22 C24,20 34,38 62,36 C92,34 106,50 136,52 C156,53 168,60 180,68 Z"/><path class="hc-drift-edge" stroke-width="1.5" d="M0,22 C24,20 34,38 62,36 C92,34 106,50 136,52 C156,53 168,60 180,68"/></svg>';
+      const dl=document.createElement('div');dl.className='hc-corner-drift hc-corner-drift-l';dl.innerHTML=driftSvg;
+      const dr=document.createElement('div');dr.className='hc-corner-drift hc-corner-drift-r';dr.innerHTML=driftSvg;
+
+      const buddy=document.createElement('div');
+      buddy.id='hc-buddy';
+      buddy.className='hc-buddy is-bottom-r';
+      buddy.setAttribute('role','button');
+      buddy.setAttribute('tabindex','-1');
+      buddy.setAttribute('aria-label','Cozy winter pixel buddy');
+      buddy.innerHTML=`<span class="hc-buddy-bubble" id="hc-buddy-bubble"></span><svg viewBox="0 0 56 66" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="16" y="4" width="24" height="8" rx="3" fill="#135d66"/><circle cx="28" cy="4" r="4" fill="#f7f8f8"/><rect x="14" y="10" width="28" height="24" rx="5" fill="#172126" stroke="#5cb8c2" stroke-width="1.5"/><rect class="hc-buddy-eye" x="19" y="19" width="6" height="4" rx="1" fill="#7ccbd3"/><rect class="hc-buddy-eye" x="31" y="19" width="6" height="4" rx="1" fill="#7ccbd3"/><rect x="13" y="33" width="30" height="6" rx="2.5" fill="#c86428"/><rect x="35" y="36" width="6" height="10" rx="2" fill="#e58b54"/><rect x="19" y="39" width="18" height="18" rx="3" fill="#172126"/><rect x="8" y="39" width="8" height="15" rx="3" fill="#172126"/><rect x="40" y="39" width="8" height="15" rx="3" fill="#172126"/><rect x="3" y="34" width="12" height="12" rx="2.5" fill="#1b6f79" stroke="#f7f8f8" stroke-width="1.4"/><rect x="21" y="56" width="5" height="9" rx="2" fill="#172126"/><rect x="30" y="56" width="5" height="9" rx="2" fill="#172126"/></svg>`;
+
+      document.body.append(snowField,dl,dr,buddy);
+
+      const quotes=[
+        'Shrunk a snowball to 10 KB!',
+        'Zero ads, just cozy snow.',
+        'Teleported cleanly · 0 KB wasted!',
+        'Stay warm & keep files tiny!',
+        'Found the secret pixel buddy!'
+      ];
+      let busy=false,hideTimer=null,loopTimer=null;
+
+      const emitSparks=(x,y)=>{
+        const colors=['#5cb8c2','#e58b54','#ffffff','#135d66'];
+        for(let i=0;i<6;i++){
+          const s=document.createElement('span');
+          s.className='hc-spark-dot';
+          s.style.left=`${x}px`;
+          s.style.top=`${y}px`;
+          s.style.background=colors[i%colors.length];
+          s.style.setProperty('--tx',`${Math.round((Math.random()-0.5)*56)}px`);
+          s.style.setProperty('--ty',`${Math.round(-12-Math.random()*42)}px`);
+          document.body.appendChild(s);
+          setTimeout(()=>s.remove(),680);
+        }
+      };
+
+      const tossSnowball=(x,y)=>{
+        const b=document.createElement('span');
+        b.className='hc-tossed-snow';
+        b.style.left=`${x}px`;
+        b.style.top=`${y}px`;
+        document.body.appendChild(b);
+        setTimeout(()=>b.remove(),900);
+      };
+
+      const hideBuddy=(withSparks=false)=>{
+        if(withSparks){
+          const r=buddy.getBoundingClientRect();
+          emitSparks(r.left+r.width/2,r.top+r.height/2);
+        }
+        buddy.classList.remove('is-visible','has-bubble','is-hopping','is-tilting');
+        busy=false;
+      };
+
+      const triggerSurprise=(forcedKind=null)=>{
+        if(busy||document.hidden)return;
+        busy=true;
+        clearTimeout(hideTimer);
+
+        const kinds=['peek','teleport-top','snowball','hop-quote'];
+        const kind=forcedKind||kinds[Math.floor(Math.random()*kinds.length)];
+        const bubble=document.getElementById('hc-buddy-bubble');
+
+        buddy.className='hc-buddy '+(kind==='teleport-top'?'is-top-r':'is-bottom-r');
+        void buddy.offsetWidth;
+        buddy.classList.add('is-visible');
+
+        const r=buddy.getBoundingClientRect();
+        emitSparks(r.left+28,kind==='teleport-top'?78:window.innerHeight-28);
+
+        if(kind==='peek'){
+          buddy.classList.add('is-tilting');
+        }else if(kind==='snowball'){
+          setTimeout(()=>{
+            const pos=buddy.getBoundingClientRect();
+            tossSnowball(pos.left+8,pos.top+24);
+          },520);
+        }else if(kind==='hop-quote'||kind==='teleport-top'){
+          buddy.classList.add('is-hopping');
+          if(bubble){
+            bubble.textContent=quotes[Math.floor(Math.random()*quotes.length)];
+            setTimeout(()=>buddy.classList.add('has-bubble'),260);
+          }
+        }
+
+        hideTimer=setTimeout(()=>hideBuddy(kind==='teleport-top'),4200);
+      };
+
+      buddy.addEventListener('click',()=>{
+        clearTimeout(hideTimer);
+        const r=buddy.getBoundingClientRect();
+        emitSparks(r.left+28,r.top+28);
+        tossSnowball(r.left+10,r.top+26);
+        buddy.classList.add('is-hopping','has-bubble');
+        const bubble=document.getElementById('hc-buddy-bubble');
+        if(bubble)bubble.textContent=quotes[Math.floor(Math.random()*quotes.length)];
+        hideTimer=setTimeout(()=>hideBuddy(true),3200);
+      });
+
+      const scheduleNext=()=>{
+        clearTimeout(loopTimer);
+        loopTimer=setTimeout(()=>{
+          triggerSurprise();
+          scheduleNext();
+        },13000+Math.random()*11000);
+      };
+
+      // Quick cheerful welcome peek 2.2s after load, then random surprises
+      setTimeout(()=>{
+        triggerSurprise('hop-quote');
+        scheduleNext();
+      },2200);
+    };
+
+    if(document.readyState==='complete'){
+      setTimeout(initWinter,120);
+    }else{
+      window.addEventListener('load',()=>setTimeout(initWinter,120),{once:true});
+    }
+  }
 })();
