@@ -121,7 +121,7 @@ async function startInPageDownload(url, labelText, filename) {
     const sec = Math.floor((performance.now() - startedAt) / 1000);
     if (etaEl) etaEl.textContent = `${sec}s elapsed`;
     if (sec >= 4 && bytesEl) {
-      bytesEl.textContent = 'Merging audio & video / waking server… stay on this page';
+      bytesEl.textContent = 'Preparing HD audio & video stream… stay on this page';
     }
   }, 1000);
 
@@ -339,7 +339,7 @@ async function handleExtract(e) {
   setLoading(true, `Fetching ${detected.label} formats...`);
 
   const wakeTimer = setTimeout(() => {
-    setLoading(true, 'Waking up the free server (takes ~30s on first use)...');
+    setLoading(true, 'Connecting to media server & loading formats...');
   }, 4000);
 
   try {
@@ -410,8 +410,13 @@ function init() {
 
   const apiBase = resolveApiBase();
   const apiNotice = $('vd-api-notice');
+  const configured = isConfiguredApiUrl(apiBase);
   if (apiNotice) {
-    apiNotice.hidden = isConfiguredApiUrl(apiBase);
+    apiNotice.hidden = configured;
+  }
+  // One-shot warm-up on real visitor page open so the backend is ready by the time they paste a link
+  if (configured) {
+    fetch(`${apiBase}/health`, { mode: 'cors' }).catch(() => {});
   }
 }
 

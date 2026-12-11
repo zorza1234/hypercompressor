@@ -16,7 +16,7 @@ export const videoDownloaderHub = {
   related: ['youtube-video-downloader', 'instagram-video-downloader', 'pinterest-video-downloader', 'x-video-downloader'],
   help: [
     'Unlike ad-heavy video savers cluttered with fake download buttons and popups, this hub uses a clean single-input extractor built to return playable MP4 streams, iPhone/Android Share Sheet triggers, and scannable PC-to-Phone QR codes.',
-    'Because it runs on a free Render backend that sleeps when idle, the very first request after downtime may take ~30 seconds to wake up—subsequent downloads load within seconds.'
+    'For the fastest response, the extraction engine warms up automatically as soon as you open this page; if it starts from standby, the first request may take a few extra seconds while subsequent downloads load right away.'
   ],
   specs: {
     title: 'Supported platforms inside the 100% Ad-Free Video Downloader Hub',
@@ -33,7 +33,7 @@ export const videoDownloaderHub = {
   },
   faq: [
     ['Is this video downloader really 100% ad-free?','Yes. Video Downloader Hub pages carry zero ad scripts, zero pop-under redirects and zero fake download buttons.'],
-    ['Why does the first download sometimes pause for ~30 seconds?','The companion extraction API runs on a free Render tier instance that spins down when idle. After 4 seconds, the status bar automatically alerts you while the free server wakes up.'],
+    ['Why can the first video fetch take a few extra seconds?','When the extraction worker initializes from standby or merges HD audio and video streams, the initial lookup can take a brief moment. Subsequent links resolve rapidly.'],
     ['How do I save a video straight to my iPhone camera roll?','After fetching the video, tap Save / Share on Phone to launch the native iOS/Android Share Sheet, or scan the PC-to-Phone QR code with your phone camera.'],
     ['Can this download private or DRM-protected videos?','No. Only publicly accessible non-DRM media URLs can be extracted.']
   ]
@@ -56,7 +56,7 @@ export const videoPlatformPages = [
       'Editing Shorts for cross-posting afterward? Check caption & UI placement inside our Reels / Shorts / TikTok Safe-Zone Checker.'
     ],
     faq: [
-      ['Does YouTube 720p/1080p MP4 include audio?','Yes. Our Render backend includes ffmpeg to pair video and audio cleanly into playable MP4 downloads.'],
+      ['Does YouTube 720p/1080p MP4 include audio?','Yes. Our extraction server uses ffmpeg to pair video and audio cleanly into playable MP4 downloads.'],
       ['Can I download YouTube Shorts links too?','Yes. Paste either full /watch?v= URLs, youtu.be links, or /shorts/ URLs cleanly.']
     ]
   },
@@ -116,8 +116,8 @@ export const videoPlatformPages = [
       'Repurposing vertical clips across Shorts and Reels? Verify safe subtitle placement using our Reels / Shorts / TikTok Safe-Zone Checker.'
     ],
     faq: [
-      ['Can I save TikTok videos directly to Android or iPhone?','Yes. Tap Save / Share on Phone on mobile or scan the PC-to-Phone QR code from your computer screen.'],
-      ['Are there any popups or countdown timers?','Zero popups, zero ad banners and zero forced wait timers—you only wait if the free backend wakes from sleep.']
+      ['Can I save TikTok videos directly to Android or iPhone?','Yes. Tap Download MP4 directly on mobile or scan the PC-to-Phone QR code from your computer screen.'],
+      ['Are there any popups or countdown timers?','Zero popups, zero ad banners and zero forced countdown timers—extraction starts right away.']
     ]
   },
   {
