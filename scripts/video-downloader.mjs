@@ -241,6 +241,20 @@ export function videoDownloaderTool(p) {
       </div>
     </div>
 
+    <div id="vd-dl-progress" class="vd-dl-progress" hidden aria-live="polite">
+      <div class="vd-dl-head">
+        <strong id="vd-dl-label">Preparing MP4 download…</strong>
+        <button type="button" class="secondary-button vd-cancel-btn" id="vd-dl-cancel">Cancel</button>
+      </div>
+      <div class="vd-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="vd-dl-bar-wrap">
+        <div class="vd-progress-fill is-indeterminate" id="vd-dl-fill"></div>
+      </div>
+      <div class="vd-dl-stats">
+        <span id="vd-dl-bytes">Waiting for server…</span>
+        <span id="vd-dl-eta"></span>
+      </div>
+    </div>
+
     <div id="vd-qr-panel" class="vd-qr-panel">
       <div class="vd-qr-copy">
         <span class="step-label">PC-TO-PHONE INSTANT TRANSFER</span>

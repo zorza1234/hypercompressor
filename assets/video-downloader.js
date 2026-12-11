@@ -7,7 +7,10 @@ import {
   detectVideoPlatform,
   formatFileSize,
   pickPrimaryDownloadUrl,
-  isConfiguredApiUrl
+  isConfiguredApiUrl,
+  formatSpeed,
+  formatEta,
+  sanitizeDownloadFilename
 } from './video-core.js';
 
 const $ = id => document.getElementById(id);
@@ -67,12 +70,166 @@ function renderQrCode(targetUrl) {
   if (qrNote) qrNote.textContent = 'Use the Download MP4 button above (link too long for QR).';
 }
 
+let activeDownloadController = null;
+let prepTickTimer = null;
+
+function stopDownloadProgress(hide = true) {
+  if (activeDownloadController) {
+    activeDownloadController.abort();
+    activeDownloadController = null;
+  }
+  clearInterval(prepTickTimer);
+  prepTickTimer = null;
+  const box = $('vd-dl-progress');
+  if (box && hide) {
+    box.hidden = true;
+    box.classList.remove('is-done');
+  }
+}
+
+async function startInPageDownload(url, labelText, filename) {
+  if (!url) return;
+  stopDownloadProgress(false);
+
+  const box = $('vd-dl-progress');
+  const label = $('vd-dl-label');
+  const barWrap = $('vd-dl-bar-wrap');
+  const fill = $('vd-dl-fill');
+  const bytesEl = $('vd-dl-bytes');
+  const etaEl = $('vd-dl-eta');
+  const cancelBtn = $('vd-dl-cancel');
+
+  if (!box || !fill) {
+    window.open(url, '_blank', 'noopener');
+    return;
+  }
+
+  activeDownloadController = new AbortController();
+  const startedAt = performance.now();
+
+  box.hidden = false;
+  box.classList.remove('is-done');
+  fill.classList.add('is-indeterminate');
+  fill.style.width = '38%';
+  barWrap?.setAttribute('aria-valuenow', '0');
+  if (cancelBtn) cancelBtn.hidden = false;
+  if (label) label.textContent = `Preparing ${labelText || 'MP4'}…`;
+  if (bytesEl) bytesEl.textContent = 'Connecting & preparing stream on server…';
+  if (etaEl) etaEl.textContent = '0s elapsed';
+
+  prepTickTimer = setInterval(() => {
+    const sec = Math.floor((performance.now() - startedAt) / 1000);
+    if (etaEl) etaEl.textContent = `${sec}s elapsed`;
+    if (sec >= 4 && bytesEl) {
+      bytesEl.textContent = 'Merging audio & video / waking server… stay on this page';
+    }
+  }, 1000);
+
+  try {
+    const res = await fetch(url, { signal: activeDownloadController.signal });
+    if (!res.ok) throw new Error(`Download failed (status ${res.status})`);
+
+    clearInterval(prepTickTimer);
+    prepTickTimer = null;
+
+    if (!res.body) {
+      const blob = await res.blob();
+      saveBlob(blob, filename);
+      markDone(blob.size);
+      return;
+    }
+
+    const totalBytes = Number(res.headers.get('Content-Length')) || 0;
+    const reader = res.body.getReader();
+    const chunks = [];
+    let received = 0;
+    const streamStart = performance.now();
+
+    if (totalBytes > 0) {
+      fill.classList.remove('is-indeterminate');
+    }
+    if (label) label.textContent = `Downloading ${labelText || 'MP4'}…`;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.byteLength;
+
+      const elapsedSec = Math.max(0.15, (performance.now() - streamStart) / 1000);
+      const speed = received / elapsedSec;
+      const speedStr = formatSpeed(speed);
+
+      if (totalBytes > 0) {
+        const pct = Math.min(100, Math.round((received / totalBytes) * 100));
+        fill.style.width = `${pct}%`;
+        barWrap?.setAttribute('aria-valuenow', String(pct));
+        const remSec = speed > 0 ? (totalBytes - received) / speed : 0;
+        if (bytesEl) bytesEl.textContent = `${pct}% · ${formatFileSize(received)} / ${formatFileSize(totalBytes)}${speedStr ? ` · ${speedStr}` : ''}`;
+        if (etaEl) etaEl.textContent = formatEta(remSec);
+      } else {
+        if (bytesEl) bytesEl.textContent = `Downloaded ${formatFileSize(received)}${speedStr ? ` · ${speedStr}` : ''}`;
+        if (etaEl) etaEl.textContent = `${Math.round(elapsedSec)}s`;
+      }
+    }
+
+    const blob = new Blob(chunks, { type: 'video/mp4' });
+    saveBlob(blob, filename);
+    markDone(blob.size);
+  } catch (err) {
+    clearInterval(prepTickTimer);
+    prepTickTimer = null;
+    if (err?.name === 'AbortError') {
+      if (label) label.textContent = 'Download cancelled.';
+      if (bytesEl) bytesEl.textContent = 'Pick another quality or try again anytime.';
+      if (etaEl) etaEl.textContent = '';
+      fill.classList.remove('is-indeterminate');
+      fill.style.width = '0%';
+      if (cancelBtn) cancelBtn.hidden = true;
+      return;
+    }
+    // Fallback to browser download if fetch blocked by third-party CDN CORS
+    if (label) label.textContent = 'Starting direct browser download…';
+    if (bytesEl) bytesEl.textContent = 'Opening direct stream fallback.';
+    if (etaEl) etaEl.textContent = '';
+    fill.classList.remove('is-indeterminate');
+    if (cancelBtn) cancelBtn.hidden = true;
+    window.open(url, '_blank', 'noopener');
+  } finally {
+    activeDownloadController = null;
+  }
+
+  function saveBlob(blob, outName) {
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = outName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+  }
+
+  function markDone(finalBytes) {
+    box.classList.add('is-done');
+    fill.classList.remove('is-indeterminate');
+    fill.style.width = '100%';
+    barWrap?.setAttribute('aria-valuenow', '100');
+    if (label) label.textContent = 'Download complete!';
+    if (bytesEl) bytesEl.textContent = `Saved ${formatFileSize(finalBytes)} (${filename})`;
+    if (etaEl) etaEl.textContent = '✓ Done';
+    if (cancelBtn) cancelBtn.hidden = true;
+  }
+}
+
 function renderResult(data) {
   const result = $('vd-result');
   if (!result) return;
+  stopDownloadProgress(true);
 
   const formats = Array.isArray(data.formats) ? data.formats : [];
   const activeTitle = data.title || 'Downloaded Video';
+  const outFilename = sanitizeDownloadFilename(activeTitle, 'mp4');
   const primaryUrl = pickPrimaryDownloadUrl(formats);
 
   const thumb = $('vd-thumb');
@@ -95,10 +252,17 @@ function renderResult(data) {
   const primaryDl = $('vd-primary-dl');
   if (primaryWrap && primaryDl) {
     if (primaryUrl) {
-      primaryDl.href = primaryUrl;
       const topFmt = formats[0];
       const topSize = formatFileSize(topFmt?.filesize);
-      primaryDl.textContent = `Download ${topFmt?.quality ? topFmt.quality + ' ' : ''}MP4 ↓${topSize ? ` (${topSize})` : ''}`;
+      const topLabel = `${topFmt?.quality ? topFmt.quality + ' ' : ''}MP4`;
+      primaryDl.href = primaryUrl;
+      primaryDl.download = outFilename;
+      primaryDl.textContent = `Download ${topLabel} ↓${topSize ? ` (${topSize})` : ''}`;
+      primaryDl.onclick = e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        startInPageDownload(primaryUrl, topLabel, outFilename);
+      };
       primaryWrap.hidden = false;
     } else {
       primaryWrap.hidden = true;
@@ -121,11 +285,15 @@ function renderResult(data) {
       const dl = document.createElement('a');
       dl.className = 'secondary-button vd-dl-btn';
       dl.href = href;
-      dl.target = '_blank';
-      dl.rel = 'noopener';
-      dl.setAttribute('download', '');
+      dl.download = outFilename;
+      const fmtLabel = fmt.label || fmt.quality || 'MP4';
       const sizeStr = formatFileSize(fmt.filesize);
-      dl.textContent = `${fmt.label || fmt.quality || 'MP4'}${sizeStr ? ` · ${sizeStr}` : ''}`;
+      dl.textContent = `${fmtLabel}${sizeStr ? ` · ${sizeStr}` : ''}`;
+      dl.addEventListener('click', e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        startInPageDownload(href, fmtLabel, outFilename);
+      });
 
       const qrPick = document.createElement('button');
       qrPick.type = 'button';
@@ -227,7 +395,12 @@ function init() {
     }
   });
 
+  $('vd-dl-cancel')?.addEventListener('click', () => {
+    activeDownloadController?.abort();
+  });
+
   $('vd-clear-btn')?.addEventListener('click', () => {
+    stopDownloadProgress(true);
     if (input) input.value = '';
     if (badge) badge.textContent = 'Auto-detects platform';
     showError('');

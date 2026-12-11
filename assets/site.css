@@ -929,6 +929,17 @@ html.dark .hc-drift-edge{stroke:rgba(92,184,194,.28)}
 .vd-dl-btn{flex:1;font-size:13px;padding:10px 14px;text-align:center;text-decoration:none}
 .vd-qr-pick{font-size:12px;padding:8px 12px;white-space:nowrap}
 .vd-mobile-actions{margin:0 0 10px}
+.vd-dl-progress{margin-top:16px;padding:14px;border-radius:10px;background:var(--paper);border:1px solid var(--btn-bg);animation:hcPopIn .2s ease-out}
+.vd-dl-progress.is-done{border-color:var(--ok)}
+.vd-dl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.vd-dl-head strong{font-size:13px;font-family:var(--font-display)}
+.vd-cancel-btn{font-size:11.5px;padding:5px 11px;white-space:nowrap}
+.vd-progress-track{position:relative;height:9px;border-radius:999px;background:var(--line);overflow:hidden}
+.vd-progress-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--btn-bg),var(--accent-hover));transition:width .18s ease}
+.vd-dl-progress.is-done .vd-progress-fill{background:var(--ok)}
+.vd-progress-fill.is-indeterminate{width:38%!important;animation:vdIndet 1.25s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes vdIndet{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+.vd-dl-stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .vd-share-btn{width:100%;font-size:12.5px;padding:10px 14px}
 .vd-qr-panel{margin-top:16px;padding:14px;border-radius:10px;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}
 .vd-qr-copy h3{font-size:14px;margin:4px 0}

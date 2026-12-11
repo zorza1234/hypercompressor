@@ -28,6 +28,7 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
+    expose_headers=["Content-Length", "Content-Disposition"],
 )
 
 MAX_STREAM_BYTES = 250 * 1024 * 1024  # Protect Render free-tier memory/ephemeral disk
@@ -359,19 +360,30 @@ async def stream_video(
             is_hls = "m3u8" in protocol or ".m3u8" in media_url.lower()
             if not is_hls and media_url.startswith(("http://", "https://")):
                 headers = (chosen or info).get("http_headers") or {}
+                client = httpx.AsyncClient(follow_redirects=True, timeout=30.0)
+                req = client.build_request("GET", media_url, headers=headers)
+                resp = await client.send(req, stream=True)
+                if resp.status_code >= 400:
+                    await resp.aclose()
+                    await client.aclose()
+                    raise HTTPException(status_code=502, detail="Upstream video stream refused request.")
+
+                resp_headers = {"Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename)}"}
+                if resp.headers.get("content-length"):
+                    resp_headers["Content-Length"] = resp.headers["content-length"]
 
                 async def proxy_iter():
-                    async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client:
-                        async with client.stream("GET", media_url, headers=headers) as resp:
-                            if resp.status_code >= 400:
-                                raise HTTPException(status_code=502, detail="Upstream video stream refused request.")
-                            async for chunk in resp.aiter_bytes(chunk_size=65536):
-                                yield chunk
+                    try:
+                        async for chunk in resp.aiter_bytes(chunk_size=65536):
+                            yield chunk
+                    finally:
+                        await resp.aclose()
+                        await client.aclose()
 
                 return StreamingResponse(
                     proxy_iter(),
                     media_type="video/mp4",
-                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename)}"},
+                    headers=resp_headers,
                 )
         except HTTPException:
             raise

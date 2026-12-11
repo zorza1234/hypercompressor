@@ -61,3 +61,29 @@ export function isConfiguredApiUrl(apiUrl) {
   const s = String(apiUrl || '').trim();
   return Boolean(s && s.startsWith('http') && !s.includes('YOUR-RENDER-APP'));
 }
+
+export function formatSpeed(bytesPerSec) {
+  const n = Number(bytesPerSec);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB/s`;
+  return `${Math.max(1, Math.round(n / 1024))} KB/s`;
+}
+
+export function formatEta(seconds) {
+  const n = Number(seconds);
+  if (!Number.isFinite(n) || n < 0) return '';
+  if (n < 1) return '< 1s left';
+  const total = Math.ceil(n);
+  if (total < 60) return `~${total}s left`;
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `~${m}m ${s}s left`;
+}
+
+export function sanitizeDownloadFilename(title, ext = 'mp4') {
+  const clean = String(title || 'video')
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/^[-._]+|[-._]+$/g, '')
+    .slice(0, 64);
+  return `${clean || 'video'}.${ext}`;
+}

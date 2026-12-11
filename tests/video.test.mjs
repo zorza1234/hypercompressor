@@ -6,7 +6,10 @@ import {
   detectVideoPlatform,
   formatFileSize,
   pickPrimaryDownloadUrl,
-  isConfiguredApiUrl
+  isConfiguredApiUrl,
+  formatSpeed,
+  formatEta,
+  sanitizeDownloadFilename
 } from '../assets/video-core.js';
 import { videoDownloaderPages } from '../scripts/video-downloader.mjs';
 
@@ -28,10 +31,16 @@ test('detectVideoPlatform identifies YouTube, Instagram, X, TikTok, Reddit, Face
   assert.equal(detectVideoPlatform('https://pin.it/abc123').id, 'pinterest');
 });
 
-test('formatFileSize, pickPrimaryDownloadUrl and isConfiguredApiUrl behave accurately', () => {
+test('formatFileSize, formatSpeed, formatEta, sanitizeDownloadFilename, pickPrimaryDownloadUrl and isConfiguredApiUrl behave accurately', () => {
   assert.equal(formatFileSize(0), '');
   assert.equal(formatFileSize(512000), '500 KB');
   assert.equal(formatFileSize(5242880), '5.0 MB');
+  assert.equal(formatSpeed(2097152), '2.0 MB/s');
+  assert.equal(formatSpeed(512000), '500 KB/s');
+  assert.equal(formatEta(0.4), '< 1s left');
+  assert.equal(formatEta(14), '~14s left');
+  assert.equal(formatEta(85), '~1m 25s left');
+  assert.equal(sanitizeDownloadFilename('My Cool Video! #2026'), 'My-Cool-Video-2026.mp4');
   assert.equal(pickPrimaryDownloadUrl([{ url: 'https://cdn.example/v.mp4' }]), 'https://cdn.example/v.mp4');
   assert.equal(isConfiguredApiUrl('https://YOUR-RENDER-APP.onrender.com'), false);
   assert.equal(isConfiguredApiUrl('https://hc-api.onrender.com'), true);
@@ -75,6 +84,7 @@ test('every $(id) in video-downloader.js exists in public/video-downloader.html 
   assert.ok(mainPy.includes('/stream'));
   assert.ok(mainPy.includes('download=False'));
   assert.ok(mainPy.includes('--remux-video'));
+  assert.ok(mainPy.includes('expose_headers'));
   assert.ok(fs.existsSync('video-api/requirements.txt'));
   assert.ok(fs.existsSync('video-api/Dockerfile'));
 });
