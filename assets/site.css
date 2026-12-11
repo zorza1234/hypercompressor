@@ -904,6 +904,72 @@ html.dark .hc-drift-edge{stroke:rgba(92,184,194,.28)}
   .hc-corner-drift{width:95px;opacity:.75}
   .hc-buddy{width:48px;height:56px}
 }
+/* Hanging Warm Corner Lamps & Christmas Garland */
+.hc-garland{
+  position:fixed;
+  top:71px;
+  left:0;
+  right:0;
+  height:34px;
+  pointer-events:none;
+  z-index:14;
+  overflow:visible;
+}
+.hc-garland-wire{
+  fill:none;
+  stroke:var(--muted);
+  stroke-width:1.4;
+  opacity:.55;
+}
+.hc-bulb-glow{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:hcBulbTwinkle var(--bd,3.2s) ease-in-out var(--bdel,0s) infinite alternate;
+}
+@keyframes hcBulbTwinkle{
+  0%{opacity:.48;transform:scale(.88)}
+  100%{opacity:1;transform:scale(1.12)}
+}
+.hc-lamp{
+  position:fixed;
+  top:71px;
+  z-index:14;
+  pointer-events:none;
+  transform-origin:top center;
+  animation:hcLampSway 5.8s ease-in-out infinite;
+}
+.hc-lamp-l{left:clamp(8px,2vw,30px);width:48px;height:82px}
+.hc-lamp-r{right:clamp(8px,2vw,30px);width:54px;height:88px;animation-delay:-2.9s;animation-duration:6.4s}
+@media(min-width:1260px){.hc-lamp{pointer-events:auto;cursor:pointer}}
+.hc-lamp::before{
+  content:'';
+  position:absolute;
+  left:50%;
+  bottom:2px;
+  width:110px;
+  height:110px;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(246,196,109,.28) 0%,rgba(229,139,84,.12) 45%,transparent 72%);
+  pointer-events:none;
+}
+html.dark .hc-lamp::before{
+  background:radial-gradient(circle,rgba(255,208,118,.34) 0%,rgba(229,139,84,.16) 46%,transparent 74%);
+}
+.hc-lamp svg{width:100%;height:100%;display:block;overflow:visible;transition:transform .25s ease}
+.hc-lamp.is-dim svg{opacity:.55;filter:grayscale(.55)}
+.hc-lamp.is-dim::before{opacity:.12}
+@keyframes hcLampSway{
+  0%,100%{transform:rotate(-2deg)}
+  50%{transform:rotate(2.2deg)}
+}
+@media(max-width:760px){
+  .hc-lamp{display:none}
+  .hc-garland{height:24px}
+}
+@media(max-width:520px){
+  .hc-garland{position:absolute;top:66px}
+}
 /* 100% Ad-Free Video Downloader Hub */
 .video-hub-section{padding:44px 0 48px;border-top:1px solid var(--line);scroll-margin-top:80px}
 .vd-hub-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
@@ -961,7 +1027,7 @@ html.dark .hc-drift-edge{stroke:rgba(92,184,194,.28)}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .hc-will-reveal{opacity:1;transform:none}
-  .hc-snow-field,.hc-buddy,.hc-spark-dot,.hc-tossed-snow{display:none!important}
+  .hc-snow-field,.hc-buddy,.hc-spark-dot,.hc-tossed-snow,.hc-garland,.hc-lamp{display:none!important}
   .local-label span,.drop-zone:hover .upload-icon,.drop-zone.dragging .upload-icon,#selected:not([hidden]),#result:not([hidden]),#extra-result:not([hidden]),#error:not([hidden]),#extra-error:not([hidden]),details[open]>*:not(summary){animation:none!important}
   *{transition:none!important}
 }

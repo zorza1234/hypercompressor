@@ -73,6 +73,31 @@
       const dl=document.createElement('div');dl.className='hc-corner-drift hc-corner-drift-l';dl.innerHTML=driftSvg;
       const dr=document.createElement('div');dr.className='hc-corner-drift hc-corner-drift-r';dr.innerHTML=driftSvg;
 
+      // Top scalloped Christmas fairy lights + left/right warm hanging lamps
+      const garland=document.createElement('div');
+      garland.className='hc-garland';
+      garland.setAttribute('aria-hidden','true');
+      const bulbColors=['#ffcf6e','#e58b54','#5cb8c2','#fff2d6','#e06c6c','#ffcf6e','#5cb8c2','#e58b54','#fff2d6','#e06c6c','#ffcf6e','#5cb8c2'];
+      const xs=[70,175,280,385,490,595,700,805,910,1015,1120,1225];
+      const garlandSvg=`<svg viewBox="0 0 1300 34" preserveAspectRatio="none" width="100%" height="100%"><path class="hc-garland-wire" d="M0,2 Q65,24 130,3 Q195,24 260,3 Q325,24 390,3 Q455,24 520,3 Q585,24 650,3 Q715,24 780,3 Q845,24 910,3 Q975,24 1040,3 Q1105,24 1170,3 Q1235,24 1300,2"/>${xs.map((x,idx)=>{
+        const c=bulbColors[idx%bulbColors.length];
+        const y=idx%2===0?14:16;
+        return `<g class="hc-bulb-glow" style="--bd:${(2.1+(idx%4)*0.55).toFixed(2)}s;--bdel:-${(idx*0.42).toFixed(2)}s"><rect x="${x-2}" y="${y-5}" width="4" height="4" rx="1" fill="#4a555c"/><circle cx="${x}" cy="${y+3}" r="7.5" fill="${c}" opacity=".24"/><circle cx="${x}" cy="${y+3}" r="3.4" fill="${c}"/></g>`;
+      }).join('')}</svg>`;
+      garland.innerHTML=garlandSvg;
+
+      const lampL=document.createElement('div');
+      lampL.className='hc-lamp hc-lamp-l';
+      lampL.setAttribute('aria-hidden','true');
+      lampL.innerHTML=`<svg viewBox="0 0 48 82" fill="none"><line x1="24" y1="0" x2="24" y2="26" stroke="#4a555c" stroke-width="2"/><path d="M16 26h16l3 6H13l3-6z" fill="#1c2023" stroke="#96a0a6" stroke-width="1.2"/><rect x="14" y="32" width="20" height="28" rx="3" fill="rgba(255,207,110,.88)" stroke="#c86428" stroke-width="1.6"/><path d="M24 38c3 4 4 7 4 10a4 4 0 0 1-8 0c0-3 1-6 4-10z" fill="#fff7df"/><rect x="13" y="60" width="22" height="4" rx="1.5" fill="#1c2023" stroke="#96a0a6" stroke-width="1"/><line x1="18" y1="68" x2="15" y2="75" stroke="#ffcf6e" stroke-width="1.5" stroke-linecap="round"/><line x1="24" y1="69" x2="24" y2="77" stroke="#ffcf6e" stroke-width="1.5" stroke-linecap="round"/><line x1="30" y1="68" x2="33" y2="75" stroke="#ffcf6e" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+
+      const lampR=document.createElement('div');
+      lampR.className='hc-lamp hc-lamp-r';
+      lampR.setAttribute('aria-hidden','true');
+      lampR.innerHTML=`<svg viewBox="0 0 54 88" fill="none"><line x1="27" y1="0" x2="27" y2="26" stroke="#4a555c" stroke-width="2"/><rect x="21" y="25" width="12" height="6" rx="2" fill="#1c2023" stroke="#96a0a6" stroke-width="1.2"/><circle cx="27" cy="46" r="16" fill="rgba(255,207,110,.92)" stroke="#c86428" stroke-width="1.8"/><circle cx="27" cy="46" r="8" fill="#fff7df" opacity=".9"/><path d="M23 43c2-3 6-3 8 0" stroke="#e58b54" stroke-width="1.6" stroke-linecap="round"/><line x1="11" y1="62" x2="6" y2="68" stroke="#ffcf6e" stroke-width="1.6" stroke-linecap="round"/><line x1="27" y1="67" x2="27" y2="75" stroke="#ffcf6e" stroke-width="1.6" stroke-linecap="round"/><line x1="43" y1="62" x2="48" y2="68" stroke="#ffcf6e" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+
+      [lampL,lampR].forEach(l=>l.addEventListener('click',()=>l.classList.toggle('is-dim')));
+
       const buddy=document.createElement('div');
       buddy.id='hc-buddy';
       buddy.className='hc-buddy is-bottom-r';
@@ -81,7 +106,7 @@
       buddy.setAttribute('aria-label','Cozy winter pixel buddy');
       buddy.innerHTML=`<span class="hc-buddy-bubble" id="hc-buddy-bubble"></span><svg viewBox="0 0 56 66" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="16" y="4" width="24" height="8" rx="3" fill="#135d66"/><circle cx="28" cy="4" r="4" fill="#f7f8f8"/><rect x="14" y="10" width="28" height="24" rx="5" fill="#172126" stroke="#5cb8c2" stroke-width="1.5"/><rect class="hc-buddy-eye" x="19" y="19" width="6" height="4" rx="1" fill="#7ccbd3"/><rect class="hc-buddy-eye" x="31" y="19" width="6" height="4" rx="1" fill="#7ccbd3"/><rect x="13" y="33" width="30" height="6" rx="2.5" fill="#c86428"/><rect x="35" y="36" width="6" height="10" rx="2" fill="#e58b54"/><rect x="19" y="39" width="18" height="18" rx="3" fill="#172126"/><rect x="8" y="39" width="8" height="15" rx="3" fill="#172126"/><rect x="40" y="39" width="8" height="15" rx="3" fill="#172126"/><rect x="3" y="34" width="12" height="12" rx="2.5" fill="#1b6f79" stroke="#f7f8f8" stroke-width="1.4"/><rect x="21" y="56" width="5" height="9" rx="2" fill="#172126"/><rect x="30" y="56" width="5" height="9" rx="2" fill="#172126"/></svg>`;
 
-      document.body.append(snowField,dl,dr,buddy);
+      document.body.append(snowField,garland,lampL,lampR,dl,dr,buddy);
 
       const quotes=[
         'Shrunk a snowball to 10 KB!',
