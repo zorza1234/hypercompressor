@@ -17,13 +17,15 @@ test('isValidHttpUrl accepts http(s) URLs and rejects invalid inputs', () => {
   assert.equal(isValidHttpUrl('http://localhost/test'), null);
 });
 
-test('detectVideoPlatform identifies YouTube, Instagram, X, TikTok, Reddit and Facebook', () => {
+test('detectVideoPlatform identifies YouTube, Instagram, X, TikTok, Reddit, Facebook and Pinterest', () => {
   assert.equal(detectVideoPlatform('https://youtu.be/abc123').id, 'youtube');
   assert.equal(detectVideoPlatform('https://www.instagram.com/reel/xyz/').id, 'instagram');
   assert.equal(detectVideoPlatform('https://x.com/handle/status/999').id, 'x');
   assert.equal(detectVideoPlatform('https://www.tiktok.com/@a/video/1').id, 'tiktok');
   assert.equal(detectVideoPlatform('https://www.reddit.com/r/videos/comments/1/').id, 'reddit');
   assert.equal(detectVideoPlatform('https://fb.watch/abc').id, 'facebook');
+  assert.equal(detectVideoPlatform('https://www.pinterest.com/pin/123456/').id, 'pinterest');
+  assert.equal(detectVideoPlatform('https://pin.it/abc123').id, 'pinterest');
 });
 
 test('formatFileSize, pickPrimaryDownloadUrl and isConfiguredApiUrl behave accurately', () => {

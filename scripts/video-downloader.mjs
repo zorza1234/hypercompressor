@@ -3,7 +3,7 @@ export const videoDownloaderHub = {
   name: '100% Ad-Free Video Downloader Hub',
   title: '100% Ad-Free Video Downloader Online — YouTube, Instagram, X, TikTok & Reddit',
   headline: '100% ad-free\nvideo downloader.',
-  description: 'Download public MP4 videos cleanly from YouTube, Instagram Reels, X (Twitter), TikTok, Reddit and Facebook—zero popups, no fake download buttons, Mobile Share & QR transfer.',
+  description: 'Download public MP4 videos cleanly from YouTube, Instagram Reels, X (Twitter), TikTok, Reddit, Facebook and Pinterest—zero popups, no fake download buttons, Mobile Share & QR transfer.',
   intro: 'Paste any public video link and save MP4 files cleanly with zero popup ads, direct resolution options, iPhone/Android Share Sheet export and PC-to-Phone QR codes.',
   category: 'Video downloader',
   filterGroup: 'video',
@@ -11,9 +11,9 @@ export const videoDownloaderHub = {
   isVideoHub: true,
   placeholderUrl: 'https://www.youtube.com/watch?v=...',
   platformName: 'All Platforms',
-  keywords: '100% ad free video downloader online youtube reels x twitter tiktok reddit mp4 mobile qr',
+  keywords: '100% ad free video downloader online youtube reels x twitter tiktok reddit facebook pinterest mp4 mobile qr',
   mode: 'videodl',
-  related: ['youtube-video-downloader', 'instagram-video-downloader', 'x-video-downloader', 'tiktok-video-downloader'],
+  related: ['youtube-video-downloader', 'instagram-video-downloader', 'pinterest-video-downloader', 'x-video-downloader'],
   help: [
     'Unlike ad-heavy video savers cluttered with fake download buttons and popups, this hub uses a clean single-input extractor built to return playable MP4 streams, iPhone/Android Share Sheet triggers, and scannable PC-to-Phone QR codes.',
     'Because it runs on a free Render backend that sleeps when idle, the very first request after downtime may take ~30 seconds to wake up—subsequent downloads load within seconds.'
@@ -27,7 +27,8 @@ export const videoDownloaderHub = {
       ['X (Twitter)', 'Tweets with video & GIFs (x.com / twitter.com)', 'Highest bitrate MP4 + zero watermarks'],
       ['TikTok', 'Public TikTok video links', 'Mobile & desktop MP4 export'],
       ['Reddit', 'Reddit posts & v.redd.it video with audio', 'Audio + video paired MP4 output'],
-      ['Facebook', 'Public Facebook Watch & Reels links', 'Clean MP4 preview & download']
+      ['Facebook', 'Public Facebook Watch & Reels links', 'Clean MP4 preview & download'],
+      ['Pinterest', 'Video Pins, Idea Pins (Shorts) & pin.it links', 'Clean MP4 save + iPhone/Android Share']
     ]
   },
   faq: [
@@ -158,6 +159,26 @@ export const videoPlatformPages = [
       ['Does this support Facebook Reels and fb.watch links?','Yes. Public Reels, Watch links and fb.watch share URLs are handled automatically.'],
       ['Why did a friend-only Facebook video fail?','Only publicly visible posts can be extracted by an external server without your private session cookies.']
     ]
+  },
+  {
+    slug: 'pinterest-video-downloader',
+    name: 'Pinterest Video & Shorts Downloader',
+    title: '100% Ad-Free Pinterest Video, Idea Pins & Shorts Downloader (HD MP4)',
+    headline: 'Ad-free Pinterest\nvideo & Idea Pins saver.',
+    description: '100% ad-free Pinterest Video, Idea Pins and short video downloader in crisp MP4 format—supports pinterest.com and pin.it links with Phone QR.',
+    intro: 'Paste any public Pinterest video pin, Idea Pin (short) or pin.it link below to download clean HD MP4 files with zero popup ads.',
+    platformName: 'Pinterest Video & Shorts',
+    placeholderUrl: 'https://www.pinterest.com/pin/... or https://pin.it/...',
+    keywords: '100% ad free pinterest video downloader shorts idea pins pin.it mp4 online',
+    related: ['video-downloader', 'instagram-video-downloader', 'tiktok-video-downloader', 'reels-shorts-tiktok-safe-zone-checker'],
+    help: [
+      'Both full pinterest.com/pin/... URLs and shortened pin.it share links from the Pinterest mobile app are supported.',
+      'Vertical Idea Pins and video pins save cleanly as standard MP4 files ready for iPhone Photos, Android Gallery, or creative inspiration.'
+    ],
+    faq: [
+      ['Can I download Pinterest Idea Pins and short videos?','Yes. Public Pinterest Video Pins, Idea Pins and short-form vertical clips extract as standard MP4 files.'],
+      ['Do shortened pin.it mobile share links work?','Yes. Paste any pin.it link directly and hit Enter—our extractor resolves the pin and fetches available MP4 resolutions.']
+    ]
   }
 ].map(p => ({
   ...p,
@@ -179,7 +200,7 @@ export function videoDownloaderTool(p) {
 
   <div class="vd-hub-bar" aria-label="Platform switchers">
     <a href="/video-downloader"${activeSlug === 'video-downloader' ? ' aria-current="page"' : ''}>All Platforms Hub</a>
-    ${videoPlatformPages.map(pl => `<a href="/${pl.slug}"${activeSlug === pl.slug ? ' aria-current="page"' : ''}>${pl.name.replace(' Video & Reels Downloader', '').replace(' Video Downloader', '')}</a>`).join('')}
+    ${videoPlatformPages.map(pl => `<a href="/${pl.slug}"${activeSlug === pl.slug ? ' aria-current="page"' : ''}>${pl.name.replace(/ Video.*Downloader$/, '')}</a>`).join('')}
   </div>
 
   <div id="vd-api-notice" class="vd-api-notice" hidden>
@@ -188,7 +209,7 @@ export function videoDownloaderTool(p) {
 
   <form id="vd-form" class="vd-form">
     <label for="vd-url" class="vd-input-label">
-      <span>Paste video link (YouTube, Instagram, X, TikTok, Reddit, Facebook)</span>
+      <span>Paste video link (YouTube, Instagram, X, TikTok, Reddit, Facebook, Pinterest)</span>
       <small id="vd-detected">Auto-detects platform</small>
     </label>
     <div class="vd-input-row">

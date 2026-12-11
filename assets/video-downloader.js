@@ -153,7 +153,7 @@ async function handleExtract(e) {
   const input = $('vd-url');
   const cleanUrl = isValidHttpUrl(input?.value);
   if (!cleanUrl) {
-    showError('Please paste a valid video URL starting with https:// (YouTube, Instagram, X, TikTok, Reddit, or Facebook).');
+    showError('Please paste a valid video URL starting with https:// (YouTube, Instagram, X, TikTok, Reddit, Facebook, or Pinterest).');
     input?.focus();
     return;
   }

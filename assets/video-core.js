@@ -38,6 +38,9 @@ export function detectVideoPlatform(rawUrl) {
   if (host.includes('facebook.com') || host === 'fb.watch' || host.endsWith('.fb.watch')) {
     return { id: 'facebook', label: 'Facebook' };
   }
+  if (host.includes('pinterest.') || host === 'pin.it' || host.endsWith('.pin.it')) {
+    return { id: 'pinterest', label: 'Pinterest' };
+  }
   return { id: 'other', label: 'Public Video' };
 }
 
