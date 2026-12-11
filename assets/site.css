@@ -782,6 +782,49 @@ html.dark .sz-phone-bezel{box-shadow:0 16px 34px -10px rgba(0,0,0,.55)}
   .sz-insp-grid{grid-template-columns:1fr 1fr}
   .sz-platform-grid{grid-template-columns:1fr 1fr}
 }
+/* 100% Ad-Free Video Downloader Hub */
+.video-hub-section{padding:44px 0 48px;border-top:1px solid var(--line);scroll-margin-top:80px}
+.vd-hub-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.vd-hub-bar a{font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--muted);text-decoration:none;transition:border-color .16s ease,background-color .16s ease,color .16s ease}
+.vd-hub-bar a:hover,.vd-hub-bar a[aria-current="page"]{border-color:var(--btn-bg);background:var(--soft);color:var(--accent);font-weight:700}
+.vd-api-notice{font-size:12px;padding:10px 12px;border-radius:8px;background:var(--soft);border:1px solid var(--drop-line);color:var(--ink);margin-bottom:14px}
+.vd-api-notice code{font-size:11px;background:var(--paper);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+.vd-input-label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.vd-input-label small{color:var(--accent);font-size:11px;font-weight:700}
+.vd-input-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.vd-input-row input{margin-top:0!important;flex:1}
+.vd-input-row .secondary-button{height:42px;padding:0 13px;font-size:12.5px;white-space:nowrap}
+.vd-loader{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border-radius:8px;background:var(--paper);border:1px solid var(--line)}
+.vd-spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--btn-bg);animation:vdSpin .75s linear infinite;flex-shrink:0}
+@keyframes vdSpin{to{transform:rotate(360deg)}}
+.vd-result{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.vd-preview-card{display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:start}
+.vd-thumb-wrap{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--paper);aspect-ratio:16/10;display:flex;align-items:center;justify-content:center}
+.vd-thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.vd-info h2{font-size:17px;line-height:1.3;margin:8px 0 12px}
+.vd-formats{display:flex;flex-direction:column;gap:8px}
+.vd-format-row{display:flex;gap:8px;align-items:stretch}
+.vd-dl-btn{flex:1;font-size:13px;padding:10px 14px;text-align:center;text-decoration:none}
+.vd-qr-pick{font-size:12px;padding:8px 12px;white-space:nowrap}
+.vd-mobile-actions{margin-top:10px}
+.vd-share-btn{width:100%;font-size:12.5px;padding:10px 14px}
+.vd-qr-panel{margin-top:16px;padding:14px;border-radius:10px;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.vd-qr-copy h3{font-size:14px;margin:4px 0}
+.vd-qr-copy p{font-size:12px;color:var(--muted);margin:0}
+.vd-qr-wrap{width:108px;height:108px;padding:6px;background:#fff;border-radius:8px;border:1px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.vd-qr-wrap svg{width:100%;height:100%;display:block}
+.vd-directory{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
+.vd-directory>.step-label{display:block;margin-bottom:10px}
+.vd-dir-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vd-dir-card{display:flex;flex-direction:column;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);text-decoration:none;transition:border-color .16s ease,transform .16s ease}
+.vd-dir-card:hover{border-color:var(--btn-bg);transform:translateY(-1px)}
+.vd-dir-card strong{font-family:var(--font-display);font-size:12.5px}
+.vd-dir-card small{font-size:11px;color:var(--muted);margin-top:2px}
+@media(max-width:600px){
+  .vd-preview-card{grid-template-columns:1fr}
+  .vd-qr-panel{flex-direction:column;align-items:flex-start}
+  .vd-dir-grid{grid-template-columns:1fr}
+}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .hc-will-reveal{opacity:1;transform:none}
