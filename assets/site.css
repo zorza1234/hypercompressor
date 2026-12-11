@@ -928,7 +928,7 @@ html.dark .hc-drift-edge{stroke:rgba(92,184,194,.28)}
 .vd-format-row{display:flex;gap:8px;align-items:stretch}
 .vd-dl-btn{flex:1;font-size:13px;padding:10px 14px;text-align:center;text-decoration:none}
 .vd-qr-pick{font-size:12px;padding:8px 12px;white-space:nowrap}
-.vd-mobile-actions{margin-top:10px}
+.vd-mobile-actions{margin:0 0 10px}
 .vd-share-btn{width:100%;font-size:12.5px;padding:10px 14px}
 .vd-qr-panel{margin-top:16px;padding:14px;border-radius:10px;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}
 .vd-qr-copy h3{font-size:14px;margin:4px 0}

@@ -74,6 +74,7 @@ test('every $(id) in video-downloader.js exists in public/video-downloader.html 
   assert.ok(mainPy.includes('/extract'));
   assert.ok(mainPy.includes('/stream'));
   assert.ok(mainPy.includes('download=False'));
+  assert.ok(mainPy.includes('--remux-video'));
   assert.ok(fs.existsSync('video-api/requirements.txt'));
   assert.ok(fs.existsSync('video-api/Dockerfile'));
 });

@@ -41,36 +41,30 @@ function setLoading(isLoading, statusMsg = '') {
 }
 
 function renderQrCode(targetUrl) {
+  const panel = $('vd-qr-panel');
   const wrap = $('vd-qr-wrap');
   const qrNote = $('vd-qr-url');
   if (!wrap) return;
   wrap.innerHTML = '';
-  if (!targetUrl) return;
-
-  try {
-    const qr = qrcode(0, 'M');
-    qr.addData(targetUrl);
-    qr.make();
-    wrap.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-    if (qrNote) qrNote.textContent = 'Scan with phone camera to open & save directly';
-  } catch {
-    wrap.textContent = 'QR unavailable for very long stream URL—use Download button directly.';
+  if (!targetUrl) {
+    if (panel) panel.hidden = true;
+    return;
   }
-}
+  if (panel) panel.hidden = false;
 
-let activeShareUrl = '';
-let activeTitle = 'Video';
-
-function triggerFallbackDownload(url, filename = 'video.mp4') {
-  if (!url) return;
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.rel = 'noopener';
-  a.target = '_blank';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  for (const ecc of ['M', 'L']) {
+    try {
+      const qr = qrcode(0, ecc);
+      qr.addData(targetUrl);
+      qr.make();
+      wrap.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+      if (qrNote) qrNote.textContent = 'Scan with phone camera to open & save directly';
+      return;
+    } catch {
+      // retry with lower ECC or fallback
+    }
+  }
+  if (qrNote) qrNote.textContent = 'Use the Download MP4 button above (link too long for QR).';
 }
 
 function renderResult(data) {
@@ -78,8 +72,8 @@ function renderResult(data) {
   if (!result) return;
 
   const formats = Array.isArray(data.formats) ? data.formats : [];
-  activeTitle = data.title || 'Downloaded Video';
-  activeShareUrl = pickPrimaryDownloadUrl(formats);
+  const activeTitle = data.title || 'Downloaded Video';
+  const primaryUrl = pickPrimaryDownloadUrl(formats);
 
   const thumb = $('vd-thumb');
   if (thumb) {
@@ -97,35 +91,48 @@ function renderResult(data) {
   if (data.duration_text) metaParts.push(data.duration_text);
   $('vd-meta').textContent = metaParts.join(' · ');
 
+  const primaryWrap = $('vd-primary-wrap');
+  const primaryDl = $('vd-primary-dl');
+  if (primaryWrap && primaryDl) {
+    if (primaryUrl) {
+      primaryDl.href = primaryUrl;
+      const topFmt = formats[0];
+      const topSize = formatFileSize(topFmt?.filesize);
+      primaryDl.textContent = `Download ${topFmt?.quality ? topFmt.quality + ' ' : ''}MP4 ↓${topSize ? ` (${topSize})` : ''}`;
+      primaryWrap.hidden = false;
+    } else {
+      primaryWrap.hidden = true;
+    }
+  }
+
   const list = $('vd-formats');
   list.innerHTML = '';
   if (!formats.length) {
     const p = document.createElement('p');
     p.className = 'hint';
-    p.textContent = 'No direct MP4 stream found for this post.';
+    p.textContent = 'No downloadable MP4 stream found for this post.';
     list.appendChild(p);
   } else {
-    formats.forEach((fmt, idx) => {
-      const href = fmt.url || fmt.direct_url || fmt.stream_url || '';
+    formats.forEach(fmt => {
+      const href = fmt.stream_url || fmt.url || fmt.direct_url || '';
       const row = document.createElement('div');
       row.className = 'vd-format-row';
 
       const dl = document.createElement('a');
-      dl.className = idx === 0 ? 'primary-button vd-dl-btn' : 'secondary-button vd-dl-btn';
+      dl.className = 'secondary-button vd-dl-btn';
       dl.href = href;
       dl.target = '_blank';
       dl.rel = 'noopener';
       dl.setAttribute('download', '');
       const sizeStr = formatFileSize(fmt.filesize);
-      dl.textContent = `Download ${fmt.label || fmt.quality || 'MP4'}${sizeStr ? ` · ${sizeStr}` : ''}`;
+      dl.textContent = `${fmt.label || fmt.quality || 'MP4'}${sizeStr ? ` · ${sizeStr}` : ''}`;
 
       const qrPick = document.createElement('button');
       qrPick.type = 'button';
       qrPick.className = 'secondary-button vd-qr-pick';
       qrPick.textContent = 'Phone QR';
-      qrPick.title = 'Generate mobile QR & share target for this quality';
+      qrPick.title = 'Generate mobile QR code for this quality';
       qrPick.addEventListener('click', () => {
-        activeShareUrl = href;
         renderQrCode(href);
         $('vd-qr-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
@@ -135,12 +142,7 @@ function renderResult(data) {
     });
   }
 
-  renderQrCode(activeShareUrl);
-
-  const shareBtn = $('vd-share-btn');
-  if (shareBtn) {
-    shareBtn.textContent = navigator.share ? 'Save / Share on Phone' : 'Direct Download Fallback';
-  }
+  renderQrCode(primaryUrl);
 
   result.hidden = false;
   result.focus?.();
@@ -231,23 +233,6 @@ function init() {
     showError('');
     setLoading(false, '');
     $('vd-result').hidden = true;
-  });
-
-  $('vd-share-btn')?.addEventListener('click', async () => {
-    if (!activeShareUrl) return;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: activeTitle,
-          text: `${activeTitle} — Save via HyperCompressor`,
-          url: activeShareUrl
-        });
-        return;
-      } catch (err) {
-        if (err?.name === 'AbortError') return;
-      }
-    }
-    triggerFallbackDownload(activeShareUrl, `${activeTitle.slice(0, 40)}.mp4`);
   });
 
   const apiBase = resolveApiBase();

@@ -148,11 +148,24 @@ def extract_video(body: ExtractRequest, request: Request) -> dict[str, Any]:
     raw_formats = info.get("formats") or []
     base_url = str(request.base_url).rstrip("/")
     has_ffmpeg = bool(shutil.which("ffmpeg"))
+    has_audio_only = any(
+        (f.get("acodec") or "none") != "none" and (f.get("vcodec") or "none") == "none"
+        for f in raw_formats
+    )
+    has_muxed_av = any(
+        (f.get("vcodec") or "none") != "none" and (f.get("acodec") or "none") != "none"
+        for f in raw_formats
+    )
 
     candidates: list[dict[str, Any]] = []
     seen_heights: set[tuple[int, bool]] = set()
+    short_title = title[:48]
 
-    # 1. Direct combined video+audio MP4 formats
+    def make_stream_url(fmt_selector: str) -> str:
+        qs = urlencode({"url": url, "format_id": fmt_selector, "title": short_title})
+        return f"{base_url}/stream?{qs}"
+
+    # 1. Direct progressive HTTP MP4 formats (non-HLS)
     for f in raw_formats:
         f_url = f.get("url") or ""
         if not f_url.startswith(("http://", "https://")):
@@ -160,7 +173,12 @@ def extract_video(body: ExtractRequest, request: Request) -> dict[str, Any]:
         vcodec = f.get("vcodec") or "none"
         acodec = f.get("acodec") or "none"
         ext = (f.get("ext") or "").lower()
-        if vcodec == "none" or acodec == "none" or ext != "mp4":
+        protocol = (f.get("protocol") or "").lower()
+        is_hls = "m3u8" in protocol or ".m3u8" in f_url.lower()
+        if is_hls or vcodec in ("none", "images") or ext != "mp4":
+            continue
+        # Skip video-only tracks if separate audio or muxed tracks exist
+        if acodec == "none" and (has_audio_only or has_muxed_av):
             continue
 
         height = int(f.get("height") or 0)
@@ -171,9 +189,7 @@ def extract_video(body: ExtractRequest, request: Request) -> dict[str, Any]:
 
         fmt_id = str(f.get("format_id") or "")
         ip_locked = is_ip_bound_host(f_url)
-        stream_qs = urlencode({"url": url, "format_id": fmt_id, "title": title})
-        stream_url = f"{base_url}/stream?{stream_qs}"
-
+        stream_url = make_stream_url(fmt_id or "best[ext=mp4]/best")
         quality_text = f"{height}p" if height else (f.get("format_note") or "Standard")
         candidates.append(
             {
@@ -190,58 +206,101 @@ def extract_video(body: ExtractRequest, request: Request) -> dict[str, Any]:
             }
         )
 
-    # 2. If ffmpeg is available and video-only MP4s exist (e.g. YouTube 720p/1080p HD), offer merged stream links
-    has_audio = any((f.get("acodec") or "none") != "none" and (f.get("vcodec") or "none") == "none" for f in raw_formats)
-    if has_ffmpeg and has_audio:
+    # 2. If ffmpeg is available: merged separate video+audio MP4s (YouTube/Reddit) AND HLS/m3u8 streams (Pinterest/etc.)
+    if has_ffmpeg:
         for f in raw_formats:
+            f_url = f.get("url") or ""
             vcodec = f.get("vcodec") or "none"
             acodec = f.get("acodec") or "none"
             ext = (f.get("ext") or "").lower()
+            protocol = (f.get("protocol") or "").lower()
+            is_hls = "m3u8" in protocol or ".m3u8" in f_url.lower()
             height = int(f.get("height") or 0)
-            if vcodec == "none" or acodec != "none" or ext != "mp4" or height < 480 or height > 1080:
-                continue
-            if (height, False) in seen_heights or (height, True) in seen_heights:
-                continue
-            seen_heights.add((height, True))
 
-            fmt_id = f"{f.get('format_id')}+bestaudio[ext=m4a]/best[ext=mp4]"
-            stream_qs = urlencode({"url": url, "format_id": fmt_id, "title": title})
-            stream_url = f"{base_url}/stream?{stream_qs}"
+            if vcodec in ("none", "images") or ext in ("mhtml", "jpg", "png", "webp"):
+                continue
+
+            if is_hls:
+                if height > 1080:
+                    continue
+                if (height, False) in seen_heights or (height, True) in seen_heights:
+                    continue
+                seen_heights.add((height, True))
+                base_id = str(f.get("format_id") or "best")
+                fmt_id = f"{base_id}+bestaudio/best" if (acodec == "none" and has_audio_only) else base_id
+                quality_text = f"{height}p" if height else (f.get("format_note") or "HD")
+                stream_url = make_stream_url(fmt_id)
+                candidates.append(
+                    {
+                        "format_id": fmt_id,
+                        "height": height,
+                        "quality": quality_text,
+                        "label": f"{quality_text} MP4" + (" (With Audio)" if has_audio_only else ""),
+                        "ext": "mp4",
+                        "filesize": f.get("filesize") or f.get("filesize_approx"),
+                        "url": stream_url,
+                        "direct_url": None,
+                        "stream_url": stream_url,
+                        "needs_stream": True,
+                    }
+                )
+            elif has_audio_only and acodec == "none" and ext == "mp4" and (360 <= height <= 1080):
+                if (height, False) in seen_heights or (height, True) in seen_heights:
+                    continue
+                seen_heights.add((height, True))
+                fmt_id = f"{f.get('format_id')}+bestaudio[ext=m4a]/best[ext=mp4]/best"
+                stream_url = make_stream_url(fmt_id)
+                candidates.append(
+                    {
+                        "format_id": fmt_id,
+                        "height": height,
+                        "quality": f"{height}p HD",
+                        "label": f"{height}p HD MP4 (With Audio)",
+                        "ext": "mp4",
+                        "filesize": f.get("filesize") or f.get("filesize_approx"),
+                        "url": stream_url,
+                        "direct_url": None,
+                        "stream_url": stream_url,
+                        "needs_stream": True,
+                    }
+                )
+
+    # 3. Fallback: single top-level playable URL or generic best MP4 selector
+    if not candidates:
+        direct = info.get("url") or ""
+        if direct.startswith(("http://", "https://")) and ".m3u8" not in direct.lower():
+            ip_locked = is_ip_bound_host(direct)
+            stream_url = make_stream_url("best")
             candidates.append(
                 {
-                    "format_id": fmt_id,
-                    "height": height,
-                    "quality": f"{height}p HD",
-                    "label": f"{height}p HD MP4 (With Audio)",
+                    "format_id": "best",
+                    "height": int(info.get("height") or 0),
+                    "quality": "Best",
+                    "label": "Best Available MP4",
                     "ext": "mp4",
-                    "filesize": f.get("filesize") or f.get("filesize_approx"),
+                    "filesize": info.get("filesize") or info.get("filesize_approx"),
+                    "url": stream_url if ip_locked else direct,
+                    "direct_url": None if ip_locked else direct,
+                    "stream_url": stream_url,
+                    "needs_stream": ip_locked,
+                }
+            )
+        elif has_ffmpeg and (raw_formats or direct):
+            stream_url = make_stream_url("bestvideo+bestaudio/best")
+            candidates.append(
+                {
+                    "format_id": "bestvideo+bestaudio/best",
+                    "height": int(info.get("height") or 0),
+                    "quality": "Best",
+                    "label": "Best Available MP4 (Merged)",
+                    "ext": "mp4",
+                    "filesize": None,
                     "url": stream_url,
                     "direct_url": None,
                     "stream_url": stream_url,
                     "needs_stream": True,
                 }
             )
-
-    # Fallback: single top-level playable URL if formats array omitted details
-    if not candidates and info.get("url", "").startswith(("http://", "https://")):
-        direct = info["url"]
-        ip_locked = is_ip_bound_host(direct)
-        stream_qs = urlencode({"url": url, "format_id": "best", "title": title})
-        stream_url = f"{base_url}/stream?{stream_qs}"
-        candidates.append(
-            {
-                "format_id": "best",
-                "height": int(info.get("height") or 0),
-                "quality": "Best",
-                "label": "Best Available MP4",
-                "ext": "mp4",
-                "filesize": info.get("filesize") or info.get("filesize_approx"),
-                "url": stream_url if ip_locked else direct,
-                "direct_url": None if ip_locked else direct,
-                "stream_url": stream_url,
-                "needs_stream": ip_locked,
-            }
-        )
 
     candidates.sort(key=lambda item: (item["height"], not item["needs_stream"]), reverse=True)
 
@@ -268,15 +327,17 @@ async def stream_video(
 
     filename = safe_filename(title, "mp4")
 
-    # Fast zero-disk proxy when requesting a single format without '+' merge
+    # Fast zero-disk proxy ONLY when requesting a progressive non-HLS single format without '+' merge
     if "+" not in format_id:
         try:
             with yt_dlp.YoutubeDL(build_ydl_opts()) as ydl:
                 info = ydl.extract_info(clean_url, download=False)
             fmts = info.get("formats") or []
             chosen = next((f for f in fmts if str(f.get("format_id")) == format_id), None)
-            media_url = (chosen or info).get("url")
-            if media_url and media_url.startswith(("http://", "https://")):
+            media_url = (chosen or info).get("url") or ""
+            protocol = ((chosen or info).get("protocol") or "").lower()
+            is_hls = "m3u8" in protocol or ".m3u8" in media_url.lower()
+            if not is_hls and media_url.startswith(("http://", "https://")):
                 headers = (chosen or info).get("http_headers") or {}
 
                 async def proxy_iter():
@@ -309,6 +370,8 @@ async def stream_video(
         "-f",
         format_id,
         "--merge-output-format",
+        "mp4",
+        "--remux-video",
         "mp4",
         "-o",
         out_template,

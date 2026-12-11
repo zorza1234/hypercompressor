@@ -54,7 +54,7 @@ export function formatFileSize(bytes) {
 export function pickPrimaryDownloadUrl(formats = []) {
   if (!Array.isArray(formats) || !formats.length) return '';
   const first = formats[0];
-  return first.url || first.direct_url || first.stream_url || '';
+  return first.stream_url || first.url || first.direct_url || '';
 }
 
 export function isConfiguredApiUrl(apiUrl) {
