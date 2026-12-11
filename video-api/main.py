@@ -128,6 +128,8 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "ffmpeg": bool(shutil.which("ffmpeg")),
+        "deno": bool(shutil.which("deno")),
+        "cookies": bool(get_cookies_file()),
     }
 
 
@@ -139,15 +141,16 @@ def extract_video(body: ExtractRequest, request: Request) -> dict[str, Any]:
         with yt_dlp.YoutubeDL(build_ydl_opts()) as ydl:
             info = ydl.extract_info(url, download=False)
     except yt_dlp.utils.DownloadError as exc:
-        msg = str(exc)
+        msg = re.sub(r"\x1b\[[0-9;]*m", "", str(exc)).strip()
         if "DRM" in msg.upper():
             raise HTTPException(status_code=422, detail="This video uses DRM protection and cannot be downloaded.")
-        if "Sign in" in msg or "login" in msg.lower():
+        if "Sign in" in msg or "login" in msg.lower() or "bot" in msg.lower():
             raise HTTPException(
                 status_code=422,
-                detail="This link requires account sign-in or rate-limit verification on the platform side.",
+                detail="This link requires fresh account cookies or verification on the platform side.",
             )
-        raise HTTPException(status_code=422, detail="Could not extract this video URL. Check that the post is public.")
+        clean_reason = msg.splitlines()[-1][:220] if msg else "Could not extract this video URL."
+        raise HTTPException(status_code=422, detail=f"Could not extract video: {clean_reason}")
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Extraction error: {type(exc).__name__}")
 

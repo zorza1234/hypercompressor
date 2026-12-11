@@ -1,8 +1,13 @@
+FROM denoland/deno:bin AS deno_bin
 FROM python:3.12-slim
+
+COPY --from=deno_bin /deno /usr/local/bin/deno
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+
+ENV XDG_CACHE_HOME=/tmp/.cache
 
 WORKDIR /app
 
